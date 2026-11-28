@@ -44,6 +44,9 @@
           "list": {
             ".validate": "newData.isString() && newData.val().length <= 200 && newData.val().matches(/^[0-9]{1,2}-[0-9]{1,2}:[0-9]{1,2}(:[0-9]{1,2}(-[0-9]{1,2})*)?(,[0-9]{1,2}-[0-9]{1,2}:[0-9]{1,2}(:[0-9]{1,2}(-[0-9]{1,2})*)?)*$/)"
           },
+          "tc": {
+            ".validate": "newData.isString() && newData.val().length <= 200 && newData.val().matches(/^[0-9]{1,2}-[0-9]{1,2}(,[0-9]{1,2}-[0-9]{1,2})*$/)"
+          },
           "$other": {
             ".validate": false
           }
@@ -79,13 +82,13 @@
             ".write": "$dev.matches(/^[a-z0-9]{8,16}$/) && ((newData.exists() && root.child('rooms').child($room).child('control').exists()) || (!newData.exists() && auth != null && root.child('rooms').child($room).child('owner').val() == auth.uid))",
             ".validate": "newData.hasChildren(['g', 'c', 'n', 'cnt', 'st', 'run', 't'])",
             "g": {
-              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 6"
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 6"
             },
             "c": {
-              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 30"
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 30"
             },
             "n": {
-              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 99"
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
             },
             "cnt": {
               ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000"

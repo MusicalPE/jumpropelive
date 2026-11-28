@@ -16,7 +16,7 @@
 })();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>줄넘기 판정기 v1.4.0 · 카메라로 진짜 뛰는지 보기</title>
+<title>줄넘기 판정기 v1.5.0 · 카메라로 진짜 뛰는지 보기</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <style>
   :root{
@@ -349,7 +349,7 @@
   <header>
     <div class="mark"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v6M8.5 10l3.5 2 3.5-2M10 20l2-7 2 7"/><path d="M5 13c0 7 14 7 14 0"/></svg></div>
     <div class="titles">
-      <h1>줄넘기 판정기<span class="ver">v1.4.0</span></h1>
+      <h1>줄넘기 판정기<span class="ver">v1.5.0</span></h1>
       <span class="sub">머리부터 발까지 보이게 서서, 몸이 뜨고 팔이 돌 때만 1회로 세요</span>
     </div>
     <div class="who" id="who"></div>
@@ -606,7 +606,7 @@ const $=id=>document.getElementById(id);
 const video=$('video'), cv=$('overlay'), cx=cv.getContext('2d');
 let landmarker=null, stream=null, facing='user', running=false, t0=0, raf=0, lastVideoT=-1, frames=0, fpsT=0;
 /* ---------- 앱 연동: 체육교사 보조 프로그램의 줄넘기 화면에서 열리면 ?app=앱주소&t=학생표&kind=종류 가 붙어 와요 ---------- */
-const VER='1.4.0';
+const VER='1.5.0';
 const Q=new URLSearchParams(location.search);
 const LINK={ app:Q.get('app')||'', t:Q.get('t')||'', kind:Q.get('kind')||'', sens:+(Q.get('sens')||0)||0, target:(Q.get('target')==='fit'?'fit':'rope'), who:null, saved:null,
   // mode=post : 오프라인판(파일로 여는 프로그램)이 연 창. 서버 대신 window.opener.postMessage 로 결과를 돌려준다.
@@ -642,7 +642,7 @@ async function linkInit(){
   if(LINK.t2&&LINK.target==='rope'){ return pairInit(w); }
   try{ const d=await appApi(LINK.target+'_x_who'); LINK.who=d;
     const tag=LINK.target==='fit'?(d.대상||'건강체력교실 줄넘기'):(LINK.kind||'줄넘기');
-    w.innerHTML=`<b>${d.학년}학년 ${d.반}반 ${d.번호}번 ${d.이름}</b><small>${tag} · 오늘 ${d.오늘}회 / ${LINK.target==='fit'?'기준':'목표'} ${d.하루목표}회${d.포인트안내?' · '+d.포인트안내:''}</small>`;
+    w.innerHTML=`<b>${meLbl(d.학년,d.반,d.번호)} ${d.이름}</b><small>${tag} · 오늘 ${d.오늘}회 / ${LINK.target==='fit'?'기준':'목표'} ${d.하루목표}회${d.포인트안내?' · '+d.포인트안내:''}</small>`;
     $('btnStart').textContent='시작';
     if(d.방&&LINK.target==='rope'&&!LIVE.on){ stuOffer(); if(JOIN){ stuModal(); $('stuCode').value=JOIN; $('stuJoin').click(); } else if(DUEL) stuModal('1v1'); }
     else if(DUEL&&LINK.target==='rope') w.innerHTML+='<small style="color:var(--red)"> · 각자 기기로 대결은 학교 껍데기 6판부터 돼요 (선생님께 말씀드려요) — 혼자 뛰기는 돼요</small>'; }
@@ -1490,9 +1490,9 @@ function onControl(c){
 }
 function liveConnectedPill(){ const m=LIVE.me;
   if(TWO.on&&m&&LIVE.me2&&!STU.on){ const m2=LIVE.me2; document.querySelector('.duoP.a .nm').textContent='왼쪽 · '+m.n+'번'; document.querySelector('.duoP.b .nm').textContent='오른쪽 · '+m2.n+'번';
-    return livePill(`선생님 화면에 연결됨 · 2인 · 왼쪽 <b>${m.g}학년 ${m.c}반 ${m.n}번</b> · 오른쪽 <b>${m2.g}학년 ${m2.c}반 ${m2.n}번</b>${LIVE.shell&&LIVE.ctl&&LIVE.ctl.rv&&LIVE.ctl.rv!=='live'?'<br><span style="color:var(--muted)">횟수는 이 화면에만 보여요 · 큰 화면에는 끝나고 한 번에 공개돼요</span>':''} <u style="cursor:pointer">내 번호</u> <u data-two="1" style="cursor:pointer">오른쪽 친구 번호</u>`); }
+    return livePill(`선생님 화면에 연결됨 · 2인 · 왼쪽 <b>${meLbl(m.g,m.c,m.n)}</b> · 오른쪽 <b>${meLbl(m2.g,m2.c,m2.n)}</b>${LIVE.shell&&LIVE.ctl&&LIVE.ctl.rv&&LIVE.ctl.rv!=='live'?'<br><span style="color:var(--muted)">횟수는 이 화면에만 보여요 · 큰 화면에는 끝나고 한 번에 공개돼요</span>':''} <u style="cursor:pointer">내 번호</u> <u data-two="1" style="cursor:pointer">오른쪽 친구 번호</u>`); }
   if(TWO.on&&m&&!LIVE.me2&&LIVE.on){ document.querySelector('.duoP.b .nm').textContent='오른쪽 친구'; }
-  if(STU.on&&m) return livePill('친구 방에 연결됨 · 내 횟수는 끝나고 함께 공개돼요'); livePill(m?`선생님 화면에 연결됨 · ${m.n>60?'돌려 쓰는 기기 '+(m.n-60)+'번 · '+((t=>t?(t.rest?'이번엔 쉬어요':'지금 차례: <b>'+t.g+'학년 '+t.c+'반 '+t.n+'번</b>'):'차례인 친구는 선생님 화면에서')(slMate())):m.g+'학년 '+m.c+'반 '+m.n+'번'}${LIVE.T&&LIVE.T.mode&&LIVE.T.mode()==='lp'?' <span style="color:var(--muted)">· 우회 연결</span>':''}${LIVE.shell&&LIVE.ctl&&LIVE.ctl.rv&&LIVE.ctl.rv!=='live'?'<br><span style="color:var(--muted)">내 횟수는 내 화면에만 보여요 · 큰 화면에는 끝나고 한 번에 공개돼요</span>':''}${LIVE.picked?' <u style="cursor:pointer">'+(m.n>60?'기기 번호 바꾸기':'번호 바꾸기')+'</u>':''}`:'번호를 골라 주세요'); }
+  if(STU.on&&m) return livePill('친구 방에 연결됨 · 내 횟수는 끝나고 함께 공개돼요'); livePill(m?`선생님 화면에 연결됨 · ${m.n>60?'돌려 쓰는 기기 '+(m.n-60)+'번 · '+((t=>t?(t.rest?'이번엔 쉬어요':'지금 차례: <b>'+t.g+'학년 '+t.c+'반 '+t.n+'번</b>'):'차례인 친구는 선생님 화면에서')(slMate())):meLbl(m.g,m.c,m.n)}${LIVE.T&&LIVE.T.mode&&LIVE.T.mode()==='lp'?' <span style="color:var(--muted)">· 우회 연결</span>':''}${LIVE.shell&&LIVE.ctl&&LIVE.ctl.rv&&LIVE.ctl.rv!=='live'?'<br><span style="color:var(--muted)">내 횟수는 내 화면에만 보여요 · 큰 화면에는 끝나고 한 번에 공개돼요</span>':''}${LIVE.picked?' <u style="cursor:pointer">'+(m.n>60?'기기 번호 바꾸기':'번호 바꾸기')+'</u>':''}`:'번호를 골라 주세요'); }
 // 번호 고르기 (QR로 바로 들어온 학생) — 이름은 선생님 현황판에만 있고, 여기서는 번호만 고름
 // 반 고르기 → 번호 고르기. 여러 반이 함께 수업하는 방(5·6학년 등)이면 반부터 고름
 // 돌려 쓰는 기기: 여러 친구가 번갈아 쓰는 노트북·태블릿은 '기기 k번'으로 한 번만 들어옴 (번호 60+k 로 보냄)
@@ -1505,6 +1505,10 @@ async function pickSlots(g0,box){
       LIVE.me={g:g0.g,c:g0.c,n:60+k}; LIVE.picked=true; box.classList.remove('on'); liveConnectedPill(); livePush(true); guideShow(); };
     $('pkSlotGrid').appendChild(b); }
 }
+// 선생님 자리 (점퍼스 2.11.0 선생님도 뛰기): 0번 — 담임은 그 반 0번(5-1-0), 전담은 0학년 0반(0-0-0, 0-0-1 …)
+const isTSeat=(g,c,n)=>+n===0||(+g===0&&+c===0);
+const meLbl=(g,c,n)=>isTSeat(g,c,n)?(+g>0?g+'학년 '+c+'반 ':'')+'선생님'+(+g>0||+n===0?'':' '+(+n+1)):g+'학년 '+c+'반 '+n+'번';
+const grpLbl=x=>+x.g>0?`${x.g}학년 ${x.c}반`:'전담 선생님';
 async function livePick(grp,two){
   const meta=LIVE.meta; if(!meta||running||(LIVE.ctlRun&&LIVE.cdTimer)) return;
   if(two&&!(TWO.on&&LIVE.me)) return;
@@ -1516,11 +1520,11 @@ async function livePick(grp,two){
   if(!grp){
     $('pkTitle').textContent='내 반을 눌러요'; $('pkNote').textContent='여러 반이 함께 뛰어요';
     $('pkGrid').style.gridTemplateColumns='repeat(auto-fill,minmax(150px,1fr))'; $('pkGrid').innerHTML='';
-    gs.forEach(x=>{ const b=document.createElement('button'); b.textContent=`${x.g}학년 ${x.c}반`; b.style.cssText='font-size:24px;font-weight:800;min-height:80px';
+    gs.forEach(x=>{ const b=document.createElement('button'); b.textContent=grpLbl(x); b.style.cssText='font-size:24px;font-weight:800;min-height:80px';
       b.onclick=()=>livePick(x,two); $('pkGrid').appendChild(b); });
     box.classList.add('on'); return;
   }
-  $('pkTitle').textContent=two?`오른쪽 친구 번호 · ${grp.g}학년 ${grp.c}반`:`${grp.g}학년 ${grp.c}반`;
+  $('pkTitle').textContent=two?`오른쪽 친구 번호 · ${grpLbl(grp)}`:grpLbl(grp);
   $('pkGrid').style.gridTemplateColumns='repeat(auto-fill,minmax(64px,1fr))';
   if(gs.length>1){ const bk=document.createElement('button'); bk.textContent='← 반 다시 고르기'; bk.style.cssText='margin-top:10px;min-height:44px;font-size:15px'; bk.onclick=()=>livePick(null,two); $('pkBack').appendChild(bk); }
   if(two){ const x=document.createElement('button'); x.textContent='2인 그만하기 (혼자 뛰기)'; x.style.cssText='margin-top:10px;min-height:44px;font-size:15px'; x.onclick=()=>{ box.classList.remove('on'); setTwo(false); }; $('pkBack').appendChild(x); }
@@ -1528,10 +1532,11 @@ async function livePick(grp,two){
   const tk=LIVE.T?await LIVE.T.taken():[]; if(!LIVE.on||!LIVE.T) return;   // 그사이 방에서 나왔으면 그만
   const taken=new Set(tk.filter(d=>d.g===grp.g&&d.c===grp.c&&!(cur&&cur.g===grp.g&&cur.c===grp.c&&d.n===cur.n)).map(d=>d.n));
   $('pkGrid').innerHTML='';
-  for(let n=1;n<=grp.max;n++){ if(grp.skip&&grp.skip.includes(n)) continue; const b=document.createElement('button'); b.textContent=n; b.style.cssText='font-size:24px;font-weight:800;min-height:64px;padding:0'+(taken.has(n)?';color:var(--muted);background:var(--soft)':'');
+  const nums=[]; for(let n=1;n<=grp.max;n++) if(!(grp.skip&&grp.skip.includes(n))) nums.push(n); if(grp.t) nums.push(0);   // 선생님 자리(0번)는 맨 뒤
+  for(const n of nums){ const tn=isTSeat(grp.g,grp.c,n), b=document.createElement('button'); b.textContent=tn?meLbl(0,0,n):n; b.style.cssText='font-size:'+(tn?'20':'24')+'px;font-weight:800;min-height:64px;padding:0'+(tn&&+grp.g>0?';grid-column:span 2':'')+(taken.has(n)?';color:var(--muted);background:var(--soft)':'');
     if(taken.has(n)) b.title='이미 누가 이 번호로 들어와 있어요';
     if(two&&LIVE.me&&LIVE.me.g===grp.g&&LIVE.me.c===grp.c&&LIVE.me.n===n){ b.disabled=true; b.title='왼쪽(나)'; }
-    b.onclick=()=>{ if(taken.has(n)&&!confirm(n+'번은 이미 누가 들어와 있어요. 그래도 '+n+'번으로 할까요?')) return;
+    b.onclick=()=>{ const nl=tn?meLbl(0,0,n):n+'번'; if(taken.has(n)&&!confirm(nl+' 자리는 이미 누가 들어와 있어요. 그래도 '+nl+'(으)로 할까요?')) return;
       if(two){ if(LIVE.me2&&(LIVE.me2.g!==grp.g||LIVE.me2.c!==grp.c||LIVE.me2.n!==n)){ LIVE.T.send2(dev2(),{g:LIVE.me2.g,c:LIVE.me2.c,n:LIVE.me2.n,cnt:0,run:false,st:'off'}).catch(()=>{}); }
         LIVE.me2={g:grp.g,c:grp.c,n}; LIVE.sent2=null; box.classList.remove('on'); liveConnectedPill(); livePush(true); liveSave(); return; }
       if(TWO.on&&LIVE.me2&&LIVE.me2.g===grp.g&&LIVE.me2.c===grp.c&&LIVE.me2.n===n) return alert('오른쪽 친구 번호예요. 다른 번호를 골라요.');
@@ -1543,7 +1548,8 @@ async function livePick(grp,two){
 async function liveInit(){
   // 누구인지: 앱에서 열었으면 앱이 알려 준 학년·반·번호 / 아니면 방 정보(학년·반·인원)를 받아 번호를 고르게 함 / 시험용 &me=3-2-15
   const w=LINK.who; let me=null;
-  if(w&&+w.학년&&+w.반&&+w.번호) me={g:+w.학년,c:+w.반,n:+w.번호};
+  const nn=v=>String(v==null?'':v).trim()!==''&&+v>=0&&+v<=99;
+  if(w&&nn(w.학년)&&nn(w.반)&&nn(w.번호)&&((+w.학년&&+w.반&&+w.번호)||isTSeat(w.학년,w.반,w.번호))) me={g:+w.학년,c:+w.반,n:+w.번호};   // 선생님(0번)도
   else { const m=/^(\d{1,2})-(\d{1,2})-(\d{1,2})$/.exec(Q.get('me')||''); if(m) me={g:+m[1],c:+m[2],n:+m[3]}; }
   const sv=liveLoad(), same=sv&&(!me||(me.g===sv.me.g&&me.c===sv.me.c&&me.n===sv.me.n));
   if(same){   // 같은 방·같은 학생으로 다시 들어옴 → 같은 기기번호로 이어서 (선생님 화면에 칸이 둘로 안 생김)
@@ -1570,6 +1576,7 @@ async function liveInit(){
       const first=LIVE.meta===undefined||LIVE.meta===null, cap=v=>Math.max(1,Math.min(60,+v||30));
       let groups=[{g:+m.g,c:+m.c,max:cap(m.max)}];
       if(typeof m.list==='string'&&m.list){ const gl=m.list.split(',').map(x=>/^(\d{1,2})-(\d{1,2}):(\d{1,2})(?::([\d-]{1,180}))?$/.exec(x)).filter(Boolean).map(r=>({g:+r[1],c:+r[2],max:cap(r[3]),skip:r[4]?r[4].split('-').map(Number):[]})); if(gl.length) groups=gl; }
+      if(typeof m.tc==='string'&&m.tc){ const tc=m.tc.split(','); groups.forEach(x=>{ if(tc.includes(x.g+'-'+x.c)) x.t=true; }); }   // 선생님 자리(0번)가 있는 반
       LIVE.meta={g:groups[0].g,c:groups[0].c,max:groups[0].max,groups};
       liveConnectedPill();
       if(first&&!LIVE.me) livePick();
