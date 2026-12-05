@@ -298,6 +298,8 @@
   .rc-road{position:absolute;top:0;bottom:0;left:var(--gut);right:var(--end,70px)}
   .rc-run{position:absolute;top:50%;left:0;width:min(calc(var(--lh)*1.1),180px);height:min(calc(var(--lh)*1.1),180px);transform:translate(-50%,-50%);transition:left .4s linear;z-index:1}
   .rc-run svg{width:100%;height:100%;display:block} .rc-run.hop svg{animation:rchop .24s ease-out} @keyframes rchop{50%{transform:translateY(-26%)}}
+  .rc-run img{width:100%;height:100%;object-fit:contain;display:block;transform:scale(1.25);transform-origin:50% 62%} .rc-run.hop img{animation:rchopi .24s ease-out} @keyframes rchopi{50%{transform:scale(1.25) translateY(-20%)}}
+  .rc-run img+svg{display:none}
   .rc-nm{position:absolute;right:calc(100% + 7px);top:50%;transform:translateY(-50%);background:#fff;border:2px solid #1F2430;border-radius:99px;padding:0 9px;font-weight:800;font-size:clamp(11px,calc(var(--lh)*.42),26px);line-height:1.5;white-space:nowrap;color:#1F2430}
   .rc-nm::after{content:"";position:absolute;left:100%;top:50%;margin-top:-4px;border:4px solid transparent;border-left-color:#1F2430}
   .rc-nm small{font-weight:700;color:var(--muted);margin-left:5px} .rc-nm small:empty{display:none}
@@ -1705,6 +1707,10 @@ function rcFace(k,col){ const t=col?'':RC_KIND[k%5][1], c=col||RC_KIND[k%5][0]; 
   if(t==='hog') ear='<path d="M14 46 L10 22 L26 30 L28 10 L42 22 L50 6 L58 22 L72 10 L74 30 L90 22 L86 46Z" fill="#5F5046"/>';
   if(t==='otter') ear=`<circle cx="22" cy="28" r="9" fill="${c}"/><circle cx="78" cy="28" r="9" fill="${c}"/>`;
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${ear}<circle cx="50" cy="56" r="36" fill="${c}" stroke="#1F2430" stroke-width="4"/><ellipse cx="50" cy="68" rx="17" ry="12" fill="#fff" opacity=".85"/><circle cx="37" cy="50" r="5" fill="#1F2430"/><circle cx="63" cy="50" r="5" fill="#1F2430"/><ellipse cx="50" cy="63" rx="5" ry="3.5" fill="#1F2430"/></svg>`; }
+// 동물 그림(점퍼스 동물 키우기와 같은 그림): 달리면서 자람 — 출발 1단계(아기) → 25% 2단계 → 50% 3단계(목걸이) → 75% 4단계(방울) → 도착하면 5단계(왕관). 그림을 못 받으면 임시 얼굴
+const RC_FILE=['dog','cat','dino','hedgehog','otter'], rcImg=(k,st)=>location.origin+'/jumprope/img/pets/'+RC_FILE[k%5]+'-'+st+'.webp';
+RC_FILE.forEach((x,k)=>{ [1,2,3,4,5].forEach(st=>{ const im=new Image(); im.src=rcImg(k,st); }); });   // 미리 받아 둠 (도착할 때 깜빡이지 않게)
+const rcPet=k=>`<img data-k="${k%5}" data-s="1" src="${rcImg(k,1)}" alt="">`+rcFace(k);
 const rcGoal=()=>Math.max(10,+$('rcGoal').value||100);
 const rcTeamGoals=T=>T.map(m=>Math.max(10,(m.filter(here).length||m.length)*rcGoal()));   // 모둠 목표 = 들어온 인원 × 한 사람 목표
 // 달리는 이들: 한 명씩이면 들어온 학생마다, 모둠 대결이면 모둠마다 한 줄
@@ -1739,7 +1745,7 @@ function raceRender(){
   const R=raceList(), L=R.L, key=(R.teams?'T':'S')+L.map(x=>x.id+':'+x.goal+':'+x.k).join(',');
   if(key!==RC.key){ RC.key=key;   // 줄을 새로 깖 (그 뒤로는 자리·숫자만 바꿔서 캐릭터가 부드럽게 움직임)
     const h=tr.clientHeight-30, lh=Math.max(16,Math.min(220,Math.floor(h/Math.max(1,L.length)))), fs=Math.min(26,Math.max(11,lh*.42)), ch=Math.min(lh*1.1,180); tr.style.setProperty('--lh',lh+'px'); tr.style.setProperty('--end',Math.round(Math.max(70,fs*2.6+ch*.5+10))+'px');   // 인원(모둠 수)이 적으면 줄·캐릭터·말풍선이 커짐
-    $('rcLanes').innerHTML=L.map((x,i)=>`<div class="rc-lane"><div class="rc-road"><div class="rc-run" data-i="${i}" data-kind="${x.col?'team':RC_KIND[x.k%5][1]}"><span class="rc-nm"${x.col?` style="border-color:${x.col}"`:''}>${esc(x.nm)}<small></small></span>${rcFace(x.k,x.col)}</div></div><span class="rc-rk"></span></div>`).join('');
+    $('rcLanes').innerHTML=L.map((x,i)=>`<div class="rc-lane"><div class="rc-road"><div class="rc-run" data-i="${i}" data-kind="${x.col?'team':RC_KIND[x.k%5][1]}"><span class="rc-nm"${x.col?` style="border-color:${x.col}"`:''}>${esc(x.nm)}<small></small></span>${x.col?rcFace(x.k,x.col):rcPet(x.k)}</div></div><span class="rc-rk"></span></div>`).join('');
     { const ws=Array.prototype.map.call($('rcLanes').querySelectorAll('.rc-nm'),(e,i)=>{ if(R.teams) e.querySelector('small').textContent=L[i].goal+'/'+L[i].goal; return e.offsetWidth; }); tr.style.setProperty('--gut',Math.round(Math.min(tr.clientWidth*.42,Math.max(0,...ws)+ch*.5+16))+'px'); }   // 출발선 왼쪽 자리 = 가장 긴 말풍선 + 캐릭터 반쪽
     $('rcMarks').innerHTML=[.25,.5,.75].map(f=>`<i style="left:${f*100}%"><span>${R.teams?Math.round(f*100)+'%':Math.round(R.goal*f)+'회'}</span></i>`).join(''); RC.prev={}; }
   const runs=$('rcLanes').querySelectorAll('.rc-run'), rks=$('rcLanes').querySelectorAll('.rc-rk');
@@ -1747,7 +1753,9 @@ function raceRender(){
     if(RC.phase==='run'&&started&&f>=1&&!RC.fin[x.id]){ RC.fin[x.id]={r:++RC.n,ms:B.now()-S.lastRun.at}; if(RC.n===1){ beep(1046,.15,.3); setTimeout(()=>beep(1318,.15,.3),150); setTimeout(()=>beep(1568,.4,.3),300); } else beep(880,.12,.25); }
     el.style.left=(f*100)+'%'; el.querySelector('small').textContent=R.teams?x.cnt+'/'+x.goal:'';   // 한 명씩은 이름만 (횟수는 오른쪽 순위 칸에)
     if(x.cnt>(RC.prev[x.id]||0)){ el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); } RC.prev[x.id]=x.cnt;
-    const fn=RC.fin[x.id], rk=rks[i]; rk.textContent=fn?fn.r+'등':''; rk.className='rc-rk'+(fn&&fn.r<=3?' r'+fn.r:''); });
+    const fn=RC.fin[x.id], rk=rks[i]; rk.textContent=fn?fn.r+'등':'';
+    { const im=el.querySelector('img'), st=String(fn?5:Math.min(4,Math.floor(f*4)+1)); if(im&&im.dataset.s!==st){ im.dataset.s=st; im.src=rcImg(+im.dataset.k,st); } }   // 달리면서 자라고, 도착하면 왕관
+    rk.className='rc-rk'+(fn&&fn.r<=3?' r'+fn.r:''); });
   // 뛰고 있는 이들이 모두 도착하면 1.5초 뒤 끝 (아직 한 번도 안 뛴 줄은 기다리지 않음)
   if(RC.phase==='run'&&started&&RC.n>0&&RC.endSet!==S.lastRun.id&&L.every(x=>RC.fin[x.id]||!x.cnt)){ RC.endSet=S.lastRun.id; setTimeout(()=>{ if(S.ctl.ph==='go') end(true); },1500); }
   const ord=L.slice().sort((a,b)=>((RC.fin[a.id]||{r:1e9}).r-(RC.fin[b.id]||{r:1e9}).r)||(b.cnt/b.goal-a.cnt/a.goal));
@@ -1765,6 +1773,7 @@ $('rcWay').onclick=e=>{ const b=e.target.closest('[data-w]'); if(!b||RC.phase===
 { const v=+store.get('jl_rcgoal'); if([30,50,100,150,200,300].includes(v)) $('rcGoal').value=String(v); }
 $('rcGoal').onchange=()=>{ store.set('jl_rcgoal',$('rcGoal').value); if(RC.phase!=='run'){ RC.phase='idle'; RC.fin={}; RC.n=0; raceRender(); } };
 addEventListener('resize',()=>{ RC.key=''; });
+$('rcLanes').addEventListener('error',e=>{ if(e.target.tagName==='IMG') e.target.remove(); },true);   // 그림을 못 받으면 임시 얼굴이 보임
 
 /* ---------- 팀전: 2~4팀으로 나눠 합계(또는 1인당 평균)로 겨루기. 팀은 반마다 이 기기에 기억 ---------- */
 const TEAM_C=[['빨강','#FF6B5B','#FFF0EE'],['파랑','#3B82F6','#EAF2FF'],['초록','#2BB3A3','#E7F7F5'],['노랑','#F2A33A','#FFF5E6'],['보라','#6E5BEF','#F0EEFF'],['하늘','#13A6E8','#E6F6FD']];
