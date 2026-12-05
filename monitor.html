@@ -291,17 +291,17 @@
   .rc-head{height:60px;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-weight:800;color:var(--muted);font-size:20px;text-align:center}
   .rc-head .bk-banner{margin:0;font-size:28px;padding:4px 22px;border-width:4px;box-shadow:none} .rc-head .cheer{margin:0;font-size:22px}
   .rc-track{position:relative;flex:1;min-height:0;border-radius:18px;overflow:hidden;background:#7CCB5A;padding:22px 0 6px;--lh:30px;--gut:120px}
-  .rc-marks{position:absolute;top:0;bottom:0;left:var(--gut);right:70px;pointer-events:none}
+  .rc-marks{position:absolute;top:0;bottom:0;left:var(--gut);right:var(--end,70px);pointer-events:none}
   .rc-marks i{position:absolute;top:0;bottom:0;border-left:2px dashed rgba(255,255,255,.55)} .rc-marks i span{position:absolute;top:3px;left:6px;font-style:normal;font-size:12px;font-weight:800;color:#fff;white-space:nowrap}
-  .rc-fin{position:absolute;top:0;bottom:0;right:46px;width:24px;background:conic-gradient(#1F2430 25%,#fff 0 50%,#1F2430 0 75%,#fff 0) 0 0/12px 12px}
+  .rc-fin{position:absolute;top:0;bottom:0;right:calc(var(--end,70px) - 24px);width:24px;background:conic-gradient(#1F2430 25%,#fff 0 50%,#1F2430 0 75%,#fff 0) 0 0/12px 12px}
   .rc-lane{position:relative;height:var(--lh)} .rc-lane:nth-child(odd){background:rgba(255,255,255,.12)}
-  .rc-road{position:absolute;top:0;bottom:0;left:var(--gut);right:70px}
-  .rc-run{position:absolute;top:50%;left:0;width:calc(var(--lh)*1.1);height:calc(var(--lh)*1.1);margin:calc(var(--lh)*-.55) 0 0 calc(var(--lh)*-.55);transition:left .4s linear;z-index:1}
+  .rc-road{position:absolute;top:0;bottom:0;left:var(--gut);right:var(--end,70px)}
+  .rc-run{position:absolute;top:50%;left:0;width:min(calc(var(--lh)*1.1),180px);height:min(calc(var(--lh)*1.1),180px);transform:translate(-50%,-50%);transition:left .4s linear;z-index:1}
   .rc-run svg{width:100%;height:100%;display:block} .rc-run.hop svg{animation:rchop .24s ease-out} @keyframes rchop{50%{transform:translateY(-26%)}}
-  .rc-nm{position:absolute;right:calc(100% + 7px);top:50%;transform:translateY(-50%);background:#fff;border:2px solid #1F2430;border-radius:99px;padding:0 9px;font-weight:800;font-size:clamp(11px,calc(var(--lh)*.42),22px);line-height:1.5;white-space:nowrap;color:#1F2430}
+  .rc-nm{position:absolute;right:calc(100% + 7px);top:50%;transform:translateY(-50%);background:#fff;border:2px solid #1F2430;border-radius:99px;padding:0 9px;font-weight:800;font-size:clamp(11px,calc(var(--lh)*.42),26px);line-height:1.5;white-space:nowrap;color:#1F2430}
   .rc-nm::after{content:"";position:absolute;left:100%;top:50%;margin-top:-4px;border:4px solid transparent;border-left-color:#1F2430}
-  .rc-nm small{font-weight:700;color:var(--muted);margin-left:5px}
-  .rc-rk{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-weight:900;font-size:clamp(11px,calc(var(--lh)*.42),20px);color:#fff;background:#1F2430;border-radius:99px;padding:0 8px;line-height:1.5}
+  .rc-nm small{font-weight:700;color:var(--muted);margin-left:5px} .rc-nm small:empty{display:none}
+  .rc-rk{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-weight:900;font-size:clamp(11px,calc(var(--lh)*.42),24px);color:#fff;background:#1F2430;border-radius:99px;padding:0 8px;line-height:1.5}
   .rc-rk:empty{display:none} .rc-rk.r1{background:#F0A21C} .rc-rk.r2{background:#98A2AE} .rc-rk.r3{background:#B5672F}
   @media (max-width:700px){ .rc-track{--gut:84px} }
   /* ---- 박 터트리기 · 팀전 (랜덤 도전과 같은 겉모양) ---- */
@@ -764,12 +764,15 @@ async function appLoad(){
   if(CLOUD&&!CLOUD_TOK){ try{ CLOUD_TOK=await (await cloudBridge()).adminToken(SHELL.slice(6)); }catch(e){ CLOUD_TOK=null; }
     if(!CLOUD_TOK){ $('appInfo').innerHTML='<span class="err">선생님 구글 로그인으로 점퍼스 관리자 메뉴를 먼저 연 뒤, 거기서 점프 Live를 열어 주세요</span>'; return; } }
   JR.admin=sessGet();
-  if(JR.admin){ try{ JR.students=await rpc('getAllStudents',[JR.admin]); return appClasses(); }catch(e){ JR.admin=null; } }
+  if(JR.admin){ try{ JR.students=await rpc('getAllStudents',[JR.admin]); petsLoad(); return appClasses(); }catch(e){ JR.admin=null; } }
   $('pwRow').hidden=false; $('appInfo').textContent='명단을 가져오려면 관리자 비밀번호를 넣어 주세요'; $('inPw').focus();
 }
+// 학생이 고른 동물(점퍼스 2.15.0 · 껍데기 12판 · 점퍼스 3): 줄넘기 레이싱에서 그 동물이 달림. 예전 껍데기면 그냥 번호로 정한 동물
+function petsLoad(){ JR.pets={}; if(!(JR.shell>=12)) return; rpc('getPetsPublic').then(m=>{ JR.pets=m||{}; RC.key=''; }).catch(()=>{}); }
+const petKind=r=>{ if(!JR.pets) return -1; const st=JR.students.find(x=>+x.grade===r.g&&+x.cls===r.c&&+x.number===r.n), o=st&&JR.pets[st.id]; return o?+String(o).slice(-1):-1; };   // 지금 키우는 동물 = 고른 차례의 마지막
 async function appPw(){
   $('setupErr').textContent='';
-  try{ await adminLogin($('inPw').value); $('inPw').value=''; $('pwRow').hidden=true; JR.students=await rpc('getAllStudents',[JR.admin]); appClasses(); }
+  try{ await adminLogin($('inPw').value); $('inPw').value=''; $('pwRow').hidden=true; JR.students=await rpc('getAllStudents',[JR.admin]); petsLoad(); appClasses(); }
   catch(e){ $('setupErr').textContent=e.message; }
 }
 function appClasses(){
@@ -1716,7 +1719,7 @@ function raceList(){
     return { teams:true, L:T.map((m,i)=>({id:'t'+i,nm:TEAM_C[i][0]+' 팀',col:TEAM_C[i][1],k:i,cnt:m.reduce((a,r)=>a+cntOf(r),0),goal:goals[i]})) };
   }
   const goal=info?info.goal:rcGoal(); let rows=(S.rows||[]).filter(r=>here(r)||cntOf(r)>0); if(!rows.length) rows=(S.rows||[]).slice();
-  return { teams:false, goal, L:rows.map(r=>({id:r.k,nm:r.name||r.n+'번',k:(r.n||0)+(r.c||0),cnt:cntOf(r),goal})) };
+  return { teams:false, goal, L:rows.map(r=>{ const pk=petKind(r); return {id:r.k,nm:r.name||r.n+'번',k:pk>=0?pk:(r.n||0)+(r.c||0),cnt:cntOf(r),goal}; }) };
 }
 function raceOpen(){ if(S.ctl.ph==='go') return alert('지금 뛰는 중이에요. 끝난 뒤에 열어 주세요.'); modeCloseAll(); RC.on=true; RC.phase='idle'; RC.fin={}; RC.n=0; RC.key=''; $('race').hidden=false; $('rcCls').textContent=clsLabel(S.groups);
   clearInterval(RC.tickT); RC.tickT=setInterval(()=>{ if(RC.on) raceRender(); },250); raceRender(); }
@@ -1733,22 +1736,22 @@ function raceRender(){
   Array.prototype.forEach.call(document.querySelectorAll('#rcWay .chip,#rcDur .chip'),b=>b.disabled=running);
   { const tb=document.querySelector('[data-tmbtn="race"]'); if(tb) tb.hidden=RC.way!=='teams'; }
   $('rcTip').textContent=RC.way==='teams'?'모둠은 위의 "팀 나누기"에서 정해요 · 모둠 목표는 들어온 인원 × 한 사람 목표 · 모둠이 뛴 횟수를 모두 더해 달려요':'한 번 뛰면 한 칸 · 한 사람 목표에 먼저 닿으면 1등';
-  const R=raceList(), L=R.L, key=(R.teams?'T':'S')+L.map(x=>x.id+':'+x.goal).join(',');
+  const R=raceList(), L=R.L, key=(R.teams?'T':'S')+L.map(x=>x.id+':'+x.goal+':'+x.k).join(',');
   if(key!==RC.key){ RC.key=key;   // 줄을 새로 깖 (그 뒤로는 자리·숫자만 바꿔서 캐릭터가 부드럽게 움직임)
-    const h=tr.clientHeight-30, lh=Math.max(16,Math.min(R.teams?150:46,Math.floor(h/Math.max(1,L.length)))); tr.style.setProperty('--lh',lh+'px');
-    const long=L.reduce((a,x)=>Math.max(a,x.nm.length),0); tr.style.setProperty('--gut',Math.round(Math.min(R.teams?230:190,(long+4)*Math.min(22,Math.max(11,lh*.42))+lh*.5+16))+'px');
-    $('rcLanes').innerHTML=L.map((x,i)=>`<div class="rc-lane"><div class="rc-road"><div class="rc-run" data-i="${i}"><span class="rc-nm"${x.col?` style="border-color:${x.col}"`:''}>${esc(x.nm)}<small></small></span>${rcFace(x.k,x.col)}</div></div><span class="rc-rk"></span></div>`).join('');
+    const h=tr.clientHeight-30, lh=Math.max(16,Math.min(220,Math.floor(h/Math.max(1,L.length)))), fs=Math.min(26,Math.max(11,lh*.42)), ch=Math.min(lh*1.1,180); tr.style.setProperty('--lh',lh+'px'); tr.style.setProperty('--end',Math.round(Math.max(70,fs*2.6+ch*.5+10))+'px');   // 인원(모둠 수)이 적으면 줄·캐릭터·말풍선이 커짐
+    $('rcLanes').innerHTML=L.map((x,i)=>`<div class="rc-lane"><div class="rc-road"><div class="rc-run" data-i="${i}" data-kind="${x.col?'team':RC_KIND[x.k%5][1]}"><span class="rc-nm"${x.col?` style="border-color:${x.col}"`:''}>${esc(x.nm)}<small></small></span>${rcFace(x.k,x.col)}</div></div><span class="rc-rk"></span></div>`).join('');
+    { const ws=Array.prototype.map.call($('rcLanes').querySelectorAll('.rc-nm'),(e,i)=>{ if(R.teams) e.querySelector('small').textContent=L[i].goal+'/'+L[i].goal; return e.offsetWidth; }); tr.style.setProperty('--gut',Math.round(Math.min(tr.clientWidth*.42,Math.max(0,...ws)+ch*.5+16))+'px'); }   // 출발선 왼쪽 자리 = 가장 긴 말풍선 + 캐릭터 반쪽
     $('rcMarks').innerHTML=[.25,.5,.75].map(f=>`<i style="left:${f*100}%"><span>${R.teams?Math.round(f*100)+'%':Math.round(R.goal*f)+'회'}</span></i>`).join(''); RC.prev={}; }
   const runs=$('rcLanes').querySelectorAll('.rc-run'), rks=$('rcLanes').querySelectorAll('.rc-rk');
   L.forEach((x,i)=>{ const f=Math.min(1,x.cnt/x.goal), el=runs[i]; if(!el) return;
     if(RC.phase==='run'&&started&&f>=1&&!RC.fin[x.id]){ RC.fin[x.id]={r:++RC.n,ms:B.now()-S.lastRun.at}; if(RC.n===1){ beep(1046,.15,.3); setTimeout(()=>beep(1318,.15,.3),150); setTimeout(()=>beep(1568,.4,.3),300); } else beep(880,.12,.25); }
-    el.style.left=(f*100)+'%'; el.querySelector('small').textContent=R.teams?x.cnt+'/'+x.goal:(x.cnt||'');
+    el.style.left=(f*100)+'%'; el.querySelector('small').textContent=R.teams?x.cnt+'/'+x.goal:'';   // 한 명씩은 이름만 (횟수는 오른쪽 순위 칸에)
     if(x.cnt>(RC.prev[x.id]||0)){ el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); } RC.prev[x.id]=x.cnt;
     const fn=RC.fin[x.id], rk=rks[i]; rk.textContent=fn?fn.r+'등':''; rk.className='rc-rk'+(fn&&fn.r<=3?' r'+fn.r:''); });
   // 뛰고 있는 이들이 모두 도착하면 1.5초 뒤 끝 (아직 한 번도 안 뛴 줄은 기다리지 않음)
   if(RC.phase==='run'&&started&&RC.n>0&&RC.endSet!==S.lastRun.id&&L.every(x=>RC.fin[x.id]||!x.cnt)){ RC.endSet=S.lastRun.id; setTimeout(()=>{ if(S.ctl.ph==='go') end(true); },1500); }
   const ord=L.slice().sort((a,b)=>((RC.fin[a.id]||{r:1e9}).r-(RC.fin[b.id]||{r:1e9}).r)||(b.cnt/b.goal-a.cnt/a.goal));
-  $('rcTop').innerHTML=RC.phase==='idle'?'<div class="ch-left">시작하면 앞선 순서대로 보여요</div>':ord.slice(0,R.teams?6:10).map((x,i)=>{ const fn=RC.fin[x.id]; return `<div class="ch-li"><span class="nm"${x.col?` style="color:${x.col}"`:''}>${i+1}. ${esc(x.nm)}</span><b>${fn?rcTime(fn.ms):x.cnt+'회'}</b></div>`; }).join('');
+  $('rcTop').innerHTML=RC.phase==='idle'?'<div class="ch-left">시작하면 앞선 순서대로 보여요</div>':ord.slice(0,R.teams?6:10).map((x,i)=>{ const fn=RC.fin[x.id]; return `<div class="ch-li"><span class="nm"${x.col?` style="color:${x.col}"`:''}>${i+1}. ${esc(x.nm)}</span><b>${fn?rcTime(fn.ms):x.cnt+'회'+(R.teams?' · '+Math.floor(x.cnt/x.goal*100)+'%':'')}</b></div>`; }).join('');
   const first=ord[0]&&RC.fin[ord[0].id]?ord[0]:null, who=R.teams?'모둠':'명';
   const head=RC.phase==='idle'?`${R.teams?'모둠이 뛴 횟수를 더해':'한 사람 '+R.goal+'회에'} 먼저 도착하면 이겨요 · 위의 "시작"을 눌러요`
     :RC.phase==='done'?(first?`<div class="bk-banner">1등 ${esc(first.nm)}!</div>`:'<span style="color:var(--amber)">아깝다! 아무도 도착하지 못했어요</span>')+cheer(R.teams?'team':'')
