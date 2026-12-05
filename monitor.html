@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>점프 라이브 v1.6.0</title>
+<title>점프 라이브 v1.7.0</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <style>
   :root{
@@ -286,6 +286,24 @@
   .ch-left{color:var(--muted);font-size:14px;font-weight:600;margin-top:8px}
   @media (max-width:980px){ .chal .ch-main{grid-template-columns:1fr} .ch-side{display:none} }
 
+  /* ---- 줄넘기 레이싱: 한 번 뛰면 한 칸 · 이름 말풍선이 캐릭터를 따라감 ---- */
+  .rc-stage{align-items:stretch;justify-content:flex-start;padding:14px;text-align:left;gap:10px}
+  .rc-head{height:60px;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-weight:800;color:var(--muted);font-size:20px;text-align:center}
+  .rc-head .bk-banner{margin:0;font-size:28px;padding:4px 22px;border-width:4px;box-shadow:none} .rc-head .cheer{margin:0;font-size:22px}
+  .rc-track{position:relative;flex:1;min-height:0;border-radius:18px;overflow:hidden;background:#7CCB5A;padding:22px 0 6px;--lh:30px;--gut:120px}
+  .rc-marks{position:absolute;top:0;bottom:0;left:var(--gut);right:70px;pointer-events:none}
+  .rc-marks i{position:absolute;top:0;bottom:0;border-left:2px dashed rgba(255,255,255,.55)} .rc-marks i span{position:absolute;top:3px;left:6px;font-style:normal;font-size:12px;font-weight:800;color:#fff;white-space:nowrap}
+  .rc-fin{position:absolute;top:0;bottom:0;right:46px;width:24px;background:conic-gradient(#1F2430 25%,#fff 0 50%,#1F2430 0 75%,#fff 0) 0 0/12px 12px}
+  .rc-lane{position:relative;height:var(--lh)} .rc-lane:nth-child(odd){background:rgba(255,255,255,.12)}
+  .rc-road{position:absolute;top:0;bottom:0;left:var(--gut);right:70px}
+  .rc-run{position:absolute;top:50%;left:0;width:calc(var(--lh)*1.1);height:calc(var(--lh)*1.1);margin:calc(var(--lh)*-.55) 0 0 calc(var(--lh)*-.55);transition:left .4s linear;z-index:1}
+  .rc-run svg{width:100%;height:100%;display:block} .rc-run.hop svg{animation:rchop .24s ease-out} @keyframes rchop{50%{transform:translateY(-26%)}}
+  .rc-nm{position:absolute;right:calc(100% + 7px);top:50%;transform:translateY(-50%);background:#fff;border:2px solid #1F2430;border-radius:99px;padding:0 9px;font-weight:800;font-size:clamp(11px,calc(var(--lh)*.42),22px);line-height:1.5;white-space:nowrap;color:#1F2430}
+  .rc-nm::after{content:"";position:absolute;left:100%;top:50%;margin-top:-4px;border:4px solid transparent;border-left-color:#1F2430}
+  .rc-nm small{font-weight:700;color:var(--muted);margin-left:5px}
+  .rc-rk{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-weight:900;font-size:clamp(11px,calc(var(--lh)*.42),20px);color:#fff;background:#1F2430;border-radius:99px;padding:0 8px;line-height:1.5}
+  .rc-rk:empty{display:none} .rc-rk.r1{background:#F0A21C} .rc-rk.r2{background:#98A2AE} .rc-rk.r3{background:#B5672F}
+  @media (max-width:700px){ .rc-track{--gut:84px} }
   /* ---- 박 터트리기 · 팀전 (랜덤 도전과 같은 겉모양) ---- */
   .bk-img{width:min(520px,52vh);aspect-ratio:700/620;object-fit:contain;display:block;margin:0 auto}
   .bk-img.photo{aspect-ratio:auto;width:auto!important;height:min(50vh,500px);max-width:100%;filter:drop-shadow(0 10px 18px rgba(31,36,48,.18))}
@@ -348,7 +366,7 @@
 <div class="wrap">
   <header>
     <div class="mark"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
-    <h1>점프 라이브<span class="ver">v1.6.0</span></h1>
+    <h1>점프 라이브<span class="ver">v1.7.0</span></h1>
     <div class="hdr-tools" id="hdrTools" hidden><button id="btnQr" title="들어오는 QR 띄우기">QR</button><button id="btnHub" title="전자 줄넘기 허브(USB) 열기·닫기">줄넘기 허브</button><button id="btnChk" title="수업 전·쉬는 시간에 줄넘기·카메라가 잘 세는지 세 번씩 뛰어 확인해요 (기록에 안 들어가요)">줄넘기 점검</button><button id="btnBig" title="교실 뒤에서도 보이게 이름·숫자를 크게">큰 글씨</button><button id="btnMusic" title="배경음악 (놀이 중에도 써요)">음악</button><button id="btnDev" title="돌려 쓰는 기기(노트북·태블릿) 찾기" hidden>기기</button><button id="btnLm" title="다른 학교와 같은 시각에 함께 뛰기 (실시간 대결 · 함께 박 깨기)" hidden>학교와 함께</button></div>
     <span class="demo" id="demoTag" hidden>시험 모드 — 가짜 학생으로 움직여요 (Firebase 안 씀)</span>
     <div class="spacer"></div>
@@ -419,8 +437,9 @@
         <option value="btnTeam">팀전 — 팀 합계·평균 겨루기</option>
         <option value="btnTrel">팀 릴레이 — 팀마다 이어 뛰기</option>
         <option value="btnBak">박 터트리기 — 힘 모아 박 깨기</option>
+        <option value="btnRace">줄넘기 레이싱 — 먼저 도착하기</option>
       </select>
-      <span hidden><button id="btnChal">랜덤 도전</button><button id="btnRelay">릴레이</button><button id="btnRot">조별 차례</button><button id="btnTeam">팀전</button><button id="btnTrel">팀 릴레이</button><button id="btnBak">박 터트리기</button></span>
+      <span hidden><button id="btnChal">랜덤 도전</button><button id="btnRelay">릴레이</button><button id="btnRot">조별 차례</button><button id="btnTeam">팀전</button><button id="btnTrel">팀 릴레이</button><button id="btnBak">박 터트리기</button><button id="btnRace">줄넘기 레이싱</button></span>
       <button id="btnSort">횟수순</button>
       <button id="btnResult" disabled>결과</button>
     </div>
@@ -487,6 +506,21 @@
         <div class="ch-set">박 그림<div class="chips" id="bkLook"><button class="chip" data-l="photo">사진</button><button class="chip" data-l="draw">그림</button></div></div>
       </div>
       <div class="card ch-box ch-log bk-top"><h3>많이 넣은 친구</h3><div id="bkTop"></div></div>
+    </div>
+  </div>
+</div>
+<div class="chal" id="race" hidden>
+  <div class="ch-top"><h2>줄넘기 레이싱</h2><span class="pill" id="rcCls"></span><div class="spacer"></div><button class="primary" id="rcGo">시작</button><button class="dark" id="rcEnd" disabled>끝</button><button id="rcBack">다 같이 뛰기로</button></div>
+  <div class="ch-main">
+    <div class="card ch-stage rc-stage"><div class="rc-head" id="rcHead"></div><div class="rc-track" id="rcTrack"><div class="rc-marks" id="rcMarks"></div><div class="rc-fin"></div><div id="rcLanes"></div></div></div>
+    <div class="ch-side">
+      <div class="card ch-box"><h3>레이싱 설정</h3>
+        <div class="ch-set">한 사람 목표<select id="rcGoal" aria-label="한 사람 목표 횟수" style="font-weight:800;border-radius:99px;padding:4px 8px"><option value="30">30회</option><option value="50">50회</option><option value="100" selected>100회</option><option value="150">150회</option><option value="200">200회</option><option value="300">300회</option></select></div>
+        <div class="ch-set">방식<div class="chips" id="rcWay"><button class="chip on" data-w="solo">한 명씩</button><button class="chip" data-w="teams">모둠 대결</button></div></div>
+        <div class="small" id="rcTip" style="color:var(--muted);font-size:13px;margin:-4px 0 6px"></div>
+        <div class="ch-set">시간 제한<div class="chips" id="rcDur"><button class="chip" data-d="0">없음</button><button class="chip" data-d="120">2분</button><button class="chip on" data-d="180">3분</button><button class="chip" data-d="300">5분</button></div></div>
+      </div>
+      <div class="card ch-box ch-log bk-top"><h3>순위</h3><div id="rcTop"></div></div>
     </div>
   </div>
 </div>
@@ -1409,8 +1443,8 @@ function finish(){ // 학생 기기가 마지막 숫자를 보낼 시간을 2초
   if(rl) whistle(.3,.8); else { whistle(.45); setTimeout(()=>whistle(1.1),600); } big(rl?'다음!':'끝!'); if(!rl) musicEnd(); hubOnEnd();
   if(S.lastRun.chal){ setTimeout(()=>{ render(); chalFinish(); },2000); return; }
   if(S.lastRun.relay){ setTimeout(()=>{ render(); relayLeg(); },1600); return; }   // 릴레이: 이 주자 끝 → 다음 주자
-  if(S.lastRun.mode){ setTimeout(()=>{ render(); if(S.lastRun.mode==='bak') bakFinish(); else if(S.lastRun.mode==='rot') rotFinish(); else if(S.lastRun.mode==='trel') trelLeg(); else teamFinish(); $('btnResult').disabled=false; if(APPM&&S.groups.some(x=>Object.keys(x.ids||{}).length)) saveResult();
-    const m=S.lastRun.mode, rid=S.lastRun.id, one=(m==='bak'&&BK.phase==='done')||(m==='team'&&TM.phase==='done'&&!(S.lastRun.team&&S.lastRun.team.seq));
+  if(S.lastRun.mode){ setTimeout(()=>{ render(); if(S.lastRun.mode==='bak') bakFinish(); else if(S.lastRun.mode==='race') raceFinish(); else if(S.lastRun.mode==='rot') rotFinish(); else if(S.lastRun.mode==='trel') trelLeg(); else teamFinish(); $('btnResult').disabled=false; if(APPM&&S.groups.some(x=>Object.keys(x.ids||{}).length)) saveResult();
+    const m=S.lastRun.mode, rid=S.lastRun.id, one=(m==='bak'&&BK.phase==='done')||(m==='race'&&RC.phase==='done')||(m==='team'&&TM.phase==='done'&&!(S.lastRun.team&&S.lastRun.team.seq));
     const all=(m==='bak'&&BK.phase==='sqdone'&&BK.sq)?BK.sq:(m==='team'&&TM.phase==='done'&&S.lastRun.team&&S.lastRun.team.seq&&TM.sq)?TM.sq:null;   // 팀 차례로: 마지막 팀까지 끝나면 모두 모아서
     if(all) setTimeout(()=>{ if(S.lastRun&&S.lastRun.id===rid&&S.ctl.ph!=='go') showSeqResult(all); },4000);   // 박·팀전(한 판): 축하 화면을 4초 보여 준 뒤 결과 창
     if(one) setTimeout(()=>{ if(S.lastRun&&S.lastRun.id===rid&&S.ctl.ph!=='go') showResult(); },4000); },2000); return; }   // 박·팀전: 도전 화면에서 끝 보여 주고, 기록은 다 같이 뛰기처럼 시트에   // 랜덤 한 명 도전은 결과 창 대신 도전 화면에
@@ -1560,7 +1594,7 @@ $('chExcl').onchange=()=>{ chalLogRender(); if(CH.phase==='idle') chalRender(); 
 $('chStage').onclick=e=>{ const b=e.target.closest('[data-ch]'); if(!b) return; if(b.dataset.ch==='spin') chalSpin(); else if(b.dataset.ch==='go') chalGo(); };
 
 /* ---------- 놀이 공통: 박 터트리기 · 팀전 회차 시작 (모두 같이 뛰고, 숫자를 묶어서 보여 줌) ---------- */
-function modeCloseAll(){ window.scrollTo(0,0); hdrFit(); ['chal','bak','team','relay','rot','trel'].forEach(id=>$(id).hidden=true); CH.on=BK.on=TM.on=RL.on=RO.on=TR.on=false; clearInterval(TR.tickT); clearInterval(CH.tickT); clearInterval(BK.tickT); clearInterval(TM.tickT); clearInterval(RL.tickT); clearInterval(RO.tickT); }
+function modeCloseAll(){ window.scrollTo(0,0); hdrFit(); ['chal','bak','team','relay','rot','trel','race'].forEach(id=>$(id).hidden=true); CH.on=BK.on=TM.on=RL.on=RO.on=TR.on=RC.on=false; clearInterval(RC.tickT); clearInterval(TR.tickT); clearInterval(CH.tickT); clearInterval(BK.tickT); clearInterval(TM.tickT); clearInterval(RL.tickT); clearInterval(RO.tickT); }
 async function modeGo(kind,dur,extra){
   if(S.ctl.ph==='go') return false;
   { const id=S.lastRun&&S.lastRun.id; if(id&&!S.lastRun.chal&&!S.lastRun.trel&&!S.lastRun.rot&&!(S.lastRun.bak&&S.lastRun.bak.seq)&&!(S.lastRun.team&&S.lastRun.team.seq)&&!runKept(id)&&S.closeWarned!==id&&!confirm('지난 회차 결과가 아직 시트에 들어가지 않았어요. 그래도 시작할까요?')) return false; }   // 조별 차례·팀 릴레이는 구간마다 묻지 않음
@@ -1657,6 +1691,78 @@ function bakFinish(){ if(S.lastRun.bak.seq) return bakSeqFinish();
   if(S.lastRun.bak.teams){ BK.res={win:BK.burst?(BK.win||[]):[]}; BK.phase='done'; if(!BK.res.win.length) beep(392,.4,.2); bakRender(); BK.burst=''; BK.win=null; return; }
   BK.res={ok:sum>=goal,sum,ms:BK.burst?BK.burstAt-S.lastRun.at:null}; BK.phase='done'; if(!BK.res.ok) beep(392,.4,.2); bakRender(); BK.burst=''; }
 
+/* ---------- 줄넘기 레이싱: 한 번 뛰면 한 칸 · 정한 횟수에 먼저 도착하면 이김 (한 명씩 · 모둠 대결) ----------
+   모두 같이 뛰는 회차(박 터트리기와 같음)라 학생 기기·기록 저장은 그대로. 도착한 뒤 더 뛴 횟수도 기록에는 다 들어감 */
+const RC={ on:false, dur:180, way:'solo', phase:'idle', tickT:0, fin:{}, n:0, key:'', prev:{} };
+const RC_KIND=[['#C98A4B','dog'],['#F2A93B','cat'],['#5BBF8A','dino'],['#8E7B6B','hog'],['#7A5C48','otter']];
+function rcFace(k,col){ const t=col?'':RC_KIND[k%5][1], c=col||RC_KIND[k%5][0]; let ear='';
+  if(t==='dog') ear='<ellipse cx="22" cy="40" rx="11" ry="20" fill="#8A5A2B"/><ellipse cx="78" cy="40" rx="11" ry="20" fill="#8A5A2B"/>';
+  if(t==='cat') ear=`<path d="M18 40 L24 8 L46 26Z" fill="${c}"/><path d="M82 40 L76 8 L54 26Z" fill="${c}"/>`;
+  if(t==='dino') ear='<path d="M30 20 l8 -14 l8 12 l8 -13 l8 13 l8 -11 l6 14Z" fill="#3E9A6A"/>';
+  if(t==='hog') ear='<path d="M14 46 L10 22 L26 30 L28 10 L42 22 L50 6 L58 22 L72 10 L74 30 L90 22 L86 46Z" fill="#5F5046"/>';
+  if(t==='otter') ear=`<circle cx="22" cy="28" r="9" fill="${c}"/><circle cx="78" cy="28" r="9" fill="${c}"/>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${ear}<circle cx="50" cy="56" r="36" fill="${c}" stroke="#1F2430" stroke-width="4"/><ellipse cx="50" cy="68" rx="17" ry="12" fill="#fff" opacity=".85"/><circle cx="37" cy="50" r="5" fill="#1F2430"/><circle cx="63" cy="50" r="5" fill="#1F2430"/><ellipse cx="50" cy="63" rx="5" ry="3.5" fill="#1F2430"/></svg>`; }
+const rcGoal=()=>Math.max(10,+$('rcGoal').value||100);
+const rcTeamGoals=T=>T.map(m=>Math.max(10,(m.filter(here).length||m.length)*rcGoal()));   // 모둠 목표 = 들어온 인원 × 한 사람 목표
+// 달리는 이들: 한 명씩이면 들어온 학생마다, 모둠 대결이면 모둠마다 한 줄
+function raceList(){
+  const idle=RC.phase==='idle', info=idle?null:(S.lastRun&&S.lastRun.race), id=!idle&&S.lastRun&&S.lastRun.id;
+  const cntOf=r=>(id&&r.pick&&r.pick.ctl===id)?r.cnt:0;
+  if(idle?RC.way==='teams':!!(info&&info.teams)){
+    if(idle&&!tmLoad()){ TM.n=TM.n||2; tmShuffle(); }
+    const n=info?info.teams.n:TM.n, map=info?info.teams.map:TM.map, T=Array.from({length:n},()=>[]);
+    (S.rows||[]).forEach(r=>{ const t=map[r.k]; if(t>=0&&t<n) T[t].push(r); });
+    const goals=info?info.teams.goals:rcTeamGoals(T);
+    return { teams:true, L:T.map((m,i)=>({id:'t'+i,nm:TEAM_C[i][0]+' 팀',col:TEAM_C[i][1],k:i,cnt:m.reduce((a,r)=>a+cntOf(r),0),goal:goals[i]})) };
+  }
+  const goal=info?info.goal:rcGoal(); let rows=(S.rows||[]).filter(r=>here(r)||cntOf(r)>0); if(!rows.length) rows=(S.rows||[]).slice();
+  return { teams:false, goal, L:rows.map(r=>({id:r.k,nm:r.name||r.n+'번',k:(r.n||0)+(r.c||0),cnt:cntOf(r),goal})) };
+}
+function raceOpen(){ if(S.ctl.ph==='go') return alert('지금 뛰는 중이에요. 끝난 뒤에 열어 주세요.'); modeCloseAll(); RC.on=true; RC.phase='idle'; RC.fin={}; RC.n=0; RC.key=''; $('race').hidden=false; $('rcCls').textContent=clsLabel(S.groups);
+  clearInterval(RC.tickT); RC.tickT=setInterval(()=>{ if(RC.on) raceRender(); },250); raceRender(); }
+function raceClose(){ if(S.ctl.ph==='go') return alert('끝난 뒤에 돌아가요.'); RC.on=false; clearInterval(RC.tickT); $('race').hidden=true; render(); }
+async function raceGo(){
+  const extra={race:{goal:rcGoal()}};
+  if(RC.way==='teams'){ if(!tmLoad()){ TM.n=TM.n||2; tmShuffle(); } const T=tmTeams(); extra.race.teams={n:TM.n,map:Object.assign({},TM.map),goals:rcTeamGoals(T)}; }
+  if(await modeGo('race',RC.dur,extra)){ RC.phase='run'; RC.fin={}; RC.n=0; RC.prev={}; RC.endSet=''; raceRender(); } }
+const rcTime=ms=>{ const s=Math.max(0,ms)/1000; return s<60?s.toFixed(1)+'초':Math.floor(s/60)+'분 '+Math.round(s%60)+'초'; };
+function raceRender(){
+  const tr=$('rcTrack'); if(!tr||!RC.on) return;
+  const running=S.ctl.ph==='go'&&S.lastRun&&S.lastRun.mode==='race', started=running&&B.now()>=S.ctl.at;
+  $('rcGo').disabled=running; $('rcEnd').disabled=!running; $('rcBack').disabled=running; $('rcGoal').disabled=running;
+  Array.prototype.forEach.call(document.querySelectorAll('#rcWay .chip,#rcDur .chip'),b=>b.disabled=running);
+  { const tb=document.querySelector('[data-tmbtn="race"]'); if(tb) tb.hidden=RC.way!=='teams'; }
+  $('rcTip').textContent=RC.way==='teams'?'모둠은 위의 "팀 나누기"에서 정해요 · 모둠 목표는 들어온 인원 × 한 사람 목표 · 모둠이 뛴 횟수를 모두 더해 달려요':'한 번 뛰면 한 칸 · 한 사람 목표에 먼저 닿으면 1등';
+  const R=raceList(), L=R.L, key=(R.teams?'T':'S')+L.map(x=>x.id+':'+x.goal).join(',');
+  if(key!==RC.key){ RC.key=key;   // 줄을 새로 깖 (그 뒤로는 자리·숫자만 바꿔서 캐릭터가 부드럽게 움직임)
+    const h=tr.clientHeight-30, lh=Math.max(16,Math.min(R.teams?150:46,Math.floor(h/Math.max(1,L.length)))); tr.style.setProperty('--lh',lh+'px');
+    const long=L.reduce((a,x)=>Math.max(a,x.nm.length),0); tr.style.setProperty('--gut',Math.round(Math.min(R.teams?230:190,(long+4)*Math.min(22,Math.max(11,lh*.42))+lh*.5+16))+'px');
+    $('rcLanes').innerHTML=L.map((x,i)=>`<div class="rc-lane"><div class="rc-road"><div class="rc-run" data-i="${i}"><span class="rc-nm"${x.col?` style="border-color:${x.col}"`:''}>${esc(x.nm)}<small></small></span>${rcFace(x.k,x.col)}</div></div><span class="rc-rk"></span></div>`).join('');
+    $('rcMarks').innerHTML=[.25,.5,.75].map(f=>`<i style="left:${f*100}%"><span>${R.teams?Math.round(f*100)+'%':Math.round(R.goal*f)+'회'}</span></i>`).join(''); RC.prev={}; }
+  const runs=$('rcLanes').querySelectorAll('.rc-run'), rks=$('rcLanes').querySelectorAll('.rc-rk');
+  L.forEach((x,i)=>{ const f=Math.min(1,x.cnt/x.goal), el=runs[i]; if(!el) return;
+    if(RC.phase==='run'&&started&&f>=1&&!RC.fin[x.id]){ RC.fin[x.id]={r:++RC.n,ms:B.now()-S.lastRun.at}; if(RC.n===1){ beep(1046,.15,.3); setTimeout(()=>beep(1318,.15,.3),150); setTimeout(()=>beep(1568,.4,.3),300); } else beep(880,.12,.25); }
+    el.style.left=(f*100)+'%'; el.querySelector('small').textContent=R.teams?x.cnt+'/'+x.goal:(x.cnt||'');
+    if(x.cnt>(RC.prev[x.id]||0)){ el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); } RC.prev[x.id]=x.cnt;
+    const fn=RC.fin[x.id], rk=rks[i]; rk.textContent=fn?fn.r+'등':''; rk.className='rc-rk'+(fn&&fn.r<=3?' r'+fn.r:''); });
+  // 뛰고 있는 이들이 모두 도착하면 1.5초 뒤 끝 (아직 한 번도 안 뛴 줄은 기다리지 않음)
+  if(RC.phase==='run'&&started&&RC.n>0&&RC.endSet!==S.lastRun.id&&L.every(x=>RC.fin[x.id]||!x.cnt)){ RC.endSet=S.lastRun.id; setTimeout(()=>{ if(S.ctl.ph==='go') end(true); },1500); }
+  const ord=L.slice().sort((a,b)=>((RC.fin[a.id]||{r:1e9}).r-(RC.fin[b.id]||{r:1e9}).r)||(b.cnt/b.goal-a.cnt/a.goal));
+  $('rcTop').innerHTML=RC.phase==='idle'?'<div class="ch-left">시작하면 앞선 순서대로 보여요</div>':ord.slice(0,R.teams?6:10).map((x,i)=>{ const fn=RC.fin[x.id]; return `<div class="ch-li"><span class="nm"${x.col?` style="color:${x.col}"`:''}>${i+1}. ${esc(x.nm)}</span><b>${fn?rcTime(fn.ms):x.cnt+'회'}</b></div>`; }).join('');
+  const first=ord[0]&&RC.fin[ord[0].id]?ord[0]:null, who=R.teams?'모둠':'명';
+  const head=RC.phase==='idle'?`${R.teams?'모둠이 뛴 횟수를 더해':'한 사람 '+R.goal+'회에'} 먼저 도착하면 이겨요 · 위의 "시작"을 눌러요`
+    :RC.phase==='done'?(first?`<div class="bk-banner">1등 ${esc(first.nm)}!</div>`:'<span style="color:var(--amber)">아깝다! 아무도 도착하지 못했어요</span>')+cheer(R.teams?'team':'')
+    :modeTime()+(RC.n?` · ${RC.n}${who} 도착`:'');
+  const hd=$('rcHead'); if(hd.dataset.k!==head){ hd.innerHTML=head; hd.dataset.k=head; }
+}
+function raceFinish(){ RC.phase='done'; if(!RC.n) beep(392,.4,.2); raceRender(); }
+$('btnRace').onclick=raceOpen; $('rcBack').onclick=raceClose; $('rcGo').onclick=raceGo; $('rcEnd').onclick=()=>end();
+$('rcDur').onclick=e=>{ const b=e.target.closest('[data-d]'); if(!b) return; RC.dur=+b.dataset.d; Array.prototype.forEach.call($('rcDur').children,x=>x.classList.toggle('on',x===b)); };
+$('rcWay').onclick=e=>{ const b=e.target.closest('[data-w]'); if(!b||RC.phase==='run') return; RC.way=b.dataset.w; Array.prototype.forEach.call($('rcWay').children,x=>x.classList.toggle('on',x===b)); RC.phase='idle'; RC.fin={}; RC.n=0; raceRender(); };
+{ const v=+store.get('jl_rcgoal'); if([30,50,100,150,200,300].includes(v)) $('rcGoal').value=String(v); }
+$('rcGoal').onchange=()=>{ store.set('jl_rcgoal',$('rcGoal').value); if(RC.phase!=='run'){ RC.phase='idle'; RC.fin={}; RC.n=0; raceRender(); } };
+addEventListener('resize',()=>{ RC.key=''; });
+
 /* ---------- 팀전: 2~4팀으로 나눠 합계(또는 1인당 평균)로 겨루기. 팀은 반마다 이 기기에 기억 ---------- */
 const TEAM_C=[['빨강','#FF6B5B','#FFF0EE'],['파랑','#3B82F6','#EAF2FF'],['초록','#2BB3A3','#E7F7F5'],['노랑','#F2A33A','#FFF5E6'],['보라','#6E5BEF','#F0EEFF'],['하늘','#13A6E8','#E6F6FD']];
 const TEAM_DEF=TEAM_C.map(x=>x[0]);
@@ -1738,7 +1844,7 @@ function teamFinish(){ if(S.lastRun.team&&S.lastRun.team.seq&&TM.sq) return team
 /* 팀 나누기 창 (박 터트리기·팀 릴레이에서): 팀전과 같은 팀을 씀 — 팀 수 2~6, 랜덤으로 나누기, 이름을 누르면 다음 팀으로 */
 function teamDlgOpen(){ if(S.ctl.ph==='go') return alert('지금 뛰는 중이에요. 끝난 뒤에 나눠 주세요.'); if(BK.sq&&BK.phase!=='idle'&&BK.phase!=='sqdone'||TR.phase==='run'||TR.phase==='between') return alert('놀이가 끝난 뒤에 팀을 다시 나눠요.');
   if(!tmLoad()){ TM.n=TM.n||2; tmShuffle(); } $('tmDlg').classList.add('on'); teamDlgRender(); }
-function teamDlgClose(){ $('tmDlg').classList.remove('on'); tmSave(); if(BK.on){ BK.phase='idle'; BK.sq=null; $('bkStage').dataset.k=''; bakRender(); } if(TR.on){ if(TR.phase==='setup'||TR.phase==='done'){ TR.phase='setup'; TR.extra=[]; TR.res=[]; trPlan(); } $('trCols').dataset.k=''; trelRender(); } }
+function teamDlgClose(){ $('tmDlg').classList.remove('on'); tmSave(); if(BK.on){ BK.phase='idle'; BK.sq=null; $('bkStage').dataset.k=''; bakRender(); } if(RC.on&&RC.phase!=='run'){ RC.phase='idle'; raceRender(); } if(TR.on){ if(TR.phase==='setup'||TR.phase==='done'){ TR.phase='setup'; TR.extra=[]; TR.res=[]; trPlan(); } $('trCols').dataset.k=''; trelRender(); } }
 function teamDlgRender(){ const T=tmTeams(), ctl=`<b style="font-size:22px">팀 나누기</b><div class="chips">팀 수 ${[2,3,4,5,6].map(n=>`<button class="chip${n===TM.n?' on':''}" data-n="${n}">${n}팀</button>`).join('')}</div><button class="primary" data-t="mix" style="min-height:40px">랜덤으로 나누기</button>${(S.groups||[]).length>=2&&(S.groups||[]).length<=TEAM_C.length?`<button class="primary" data-t="cls" style="min-height:40px;background:var(--ink,#1F2430)">반 대항 (반끼리)</button>`:''}<span class="small" style="color:var(--muted);font-weight:700">이름을 누르면 다음 팀으로 옮겨요 (직접 정하기)</span><div class="spacer"></div><button class="primary" data-t="done" style="min-height:44px;font-size:18px">다 됐어요</button>`;
   if($('tdCtl').dataset.k!==ctl){ $('tdCtl').innerHTML=ctl; $('tdCtl').dataset.k=ctl; }
   $('tdCols').style.gridTemplateColumns=`repeat(${TM.n},minmax(0,1fr))`;
@@ -2379,12 +2485,12 @@ $('btnQr').onclick=showQr; $('btnQrClose').onclick=()=>$('qr').hidden=true; $('b
 // 놀이 화면마다 위쪽에 QR 버튼 — 늦게 온 친구도 어느 놀이에서든 바로 들어오게
 // 허브도 놀이 화면에서 바로 열고 닫기, 팀을 쓰는 놀이(박 터트리기·팀 릴레이)에는 팀 나누기
 // 놀이 화면 닫기: '다 같이 뛰기로' 글자 대신 X (누르면 메인으로)
-['chBack','bkBack','rlBack','roBack','tmBack','trBack'].forEach(id=>{ const b=$(id); if(!b) return; b.classList.add('xbtn'); b.title='닫고 메인(다 같이 뛰기)으로'; b.setAttribute('aria-label','닫기'); b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; });
+['chBack','bkBack','rlBack','roBack','tmBack','trBack','rcBack'].forEach(id=>{ const b=$(id); if(!b) return; b.classList.add('xbtn'); b.title='닫고 메인(다 같이 뛰기)으로'; b.setAttribute('aria-label','닫기'); b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; });
 // QR·허브는 맨 위 '점프 라이브' 줄에 한 번만. 팀 나누기는 제목 옆 왼쪽에 작게 모으고, 오른쪽은 시작·끝·돌아가기만 (헷갈리지 않게)
 document.querySelectorAll('.chal .ch-top').forEach(top=>{ const id=top.parentElement.id, grp=document.createElement('div'); grp.className='ch-tools';
   const sp=top.querySelector('.spacer'); top.insertBefore(grp,sp);
   const add=(txt,title,fn)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=txt; b.title=title; b.onclick=fn; grp.appendChild(b); return b; };
-  if(!(id==='bak'||id==='trel')) grp.remove(); if(id==='bak'||id==='trel'){ const b=add('팀 나누기','팀 수와 팀원 정하기 (랜덤 또는 이름을 눌러 옮기기)',teamDlgOpen); b.dataset.tmbtn=id; } });
+  if(!(id==='bak'||id==='trel'||id==='race')) grp.remove(); if(id==='bak'||id==='trel'||id==='race'){ const b=add('팀 나누기','팀 수와 팀원 정하기 (랜덤 또는 이름을 눌러 옮기기)',teamDlgOpen); b.dataset.tmbtn=id; } });
 $('btnCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(studentUrl()); $('btnCopy').textContent='복사했어요'; setTimeout(()=>$('btnCopy').textContent='주소 복사',1500); }catch(e){} };
 $('btnResult').onclick=()=>showResult(); $('btnResCopy').onclick=copyResult;
 // 저장(앱에서 연 경우 시트 저장, 아니면 결과 복사)을 안 하고 닫으면 한 번 알려 줌 — 한 번 더 누르면 그냥 닫힘
