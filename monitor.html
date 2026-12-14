@@ -362,7 +362,13 @@
   .lm-prog i{display:block;height:100%} .lm-prog i.a{background:var(--accent)} .lm-prog i.b{background:var(--mint)}
   .lm-coop .row2{display:flex;justify-content:space-between;font-weight:700;font-size:15px;gap:10px;flex-wrap:wrap}
   .lm-msg{font-weight:800;color:var(--accent-ink);text-align:center}
+  /* ===== 2026-12 새 디자인: 한글 제목·이름은 Jua, 숫자는 원래 글꼴 ===== */
+:root{--bg:#F6F7F9;--line:#E2E8F0;--ink:#1E293B;--ink2:#334155;--muted:#475569;--accent:#F26A3D;--accent-soft:#FFF1EC;--accent-ink:#DC572B;--shadow:0 4px 16px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.03)}
+.tile{border-radius:20px;box-shadow:var(--shadow)}
+h1,.bar .cls,.tile .who .nm{font-family:'Jua',sans-serif;font-weight:400;letter-spacing:-.01em}
+.tile .who{font-size:clamp(17px,1.6vw,23px)}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
 <body>
 <div class="wrap">
