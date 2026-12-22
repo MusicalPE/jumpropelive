@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>점프 Live (Pro) 연결하기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+:root{--bg:#F6F7F9;--ink:#1E293B;--ink2:#334155;--muted:#475569;--line:#E2E8F0;--accent:#F26A3D;--accent-ink:#C2461B;--soft:#FFF1EC;--ok:#0F7A53;--red:#C0342B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Pretendard,system-ui,sans-serif;word-break:keep-all}
+main{max-width:760px;margin:0 auto;padding:32px 16px 64px;display:grid;gap:16px}
+h1,h2{font-family:Jua,sans-serif;font-weight:400;margin:0;line-height:1.3} h1{font-size:32px}
+.lead{margin:8px 0 0;color:var(--ink2)} .note{margin:8px 0 0;font-size:14px;color:var(--muted)}
+.step{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 22px;min-width:0}
+.step h2{font-size:21px;display:flex;gap:10px;align-items:baseline;margin-bottom:10px} .step h2 span{color:var(--accent);min-width:1em}
+ol{margin:0 0 12px;padding-left:22px} li{margin:3px 0} a{color:var(--accent-ink);font-weight:700}
+label{display:block;font-weight:700;margin-top:14px}
+input,textarea{display:block;width:100%;margin-top:6px;border:1px solid #CBD5E1;border-radius:14px;padding:12px 14px;font:16px/1.5 Pretendard,sans-serif;color:var(--ink);background:#fff}
+textarea{font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid #FBC3AE;outline-offset:1px;border-color:var(--accent)}
+code{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:14px;word-break:break-all}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+button{min-height:44px;border-radius:14px;border:1px solid #CBD5E1;background:#fff;color:var(--ink);font:700 15px Pretendard,sans-serif;padding:0 16px;cursor:pointer}
+button.main{background:var(--accent-ink);border-color:var(--accent-ink);color:#fff;font:400 18px Jua,sans-serif;min-height:52px;padding:0 22px}
+button:disabled{opacity:.45;cursor:default}
+.msg{font-weight:700;margin:10px 0 0} .msg:empty{display:none} .msg.ok{color:var(--ok)} .msg.err{color:var(--red)}
+.now{background:var(--soft);border:1px solid #FBD3C4;border-radius:20px;padding:16px 22px} .now p{margin:0}
+[hidden]{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>점프 Live (Pro) 연결하기</h1>
+    <p class="lead">선생님 구글 계정에 파이어베이스를 하나 만들어 연결하면, 아이들 횟수가 큰 화면에 바로바로 보여요.</p>
+    <p class="note">처음 한 번만 하면 되고, 컴퓨터에서 15~20분쯤 걸려요. 무료 요금제로 쓰고 카드 등록도 필요 없어요. 설치 없이 쓰고 싶으면 점프 Live (Lite)를 그대로 쓰면 돼요.</p>
+  </div>
+
+  <div class="now" id="now" hidden>
+    <p>이 브라우저는 이미 <b id="nowName"></b>에 연결되어 있어요.</p>
+    <div class="row"><button id="nowGo">점프 Live (Pro) 열기</button><button id="nowOff">연결 끊기</button></div>
+  </div>
+
+  <section class="step"><h2><span>1</span>파이어베이스 프로젝트 만들기</h2>
+    <ol>
+      <li><a href="https://console.firebase.google.com/" target="_blank" rel="noopener">파이어베이스 콘솔</a>에 선생님 구글 계정으로 들어가 <b>프로젝트 만들기</b>를 눌러요.</li>
+      <li>이름은 영어로 자유롭게 적어요 (예: haessal-live). 구글 애널리틱스는 꺼도 돼요.</li>
+    </ol>
+  </section>
+
+  <section class="step"><h2><span>2</span>구글 로그인 켜기</h2>
+    <ol>
+      <li>왼쪽 메뉴에서 <b>Authentication</b>을 찾아 <b>시작하기</b>를 눌러요.</li>
+      <li><b>로그인 방법</b>에서 <b>Google</b>을 켜고, 지원 이메일은 선생님 메일로 골라 저장해요.</li>
+      <li><b>설정 → 승인된 도메인 → 도메인 추가</b>에 아래 주소를 넣어요.</li>
+    </ol>
+    <div class="row"><code id="domain"></code><button data-copy="domain">주소 복사</button></div>
+    <p class="note">학생은 로그인하지 않아요. 선생님이 띄운 QR로만 들어와요.</p>
+  </section>
+
+  <section class="step"><h2><span>3</span>데이터베이스 만들고 잠그기</h2>
+    <ol>
+      <li>왼쪽 메뉴에서 <b>Realtime Database</b>를 찾아 <b>데이터베이스 만들기</b>를 눌러요. 이름이 비슷한 Firestore가 아니에요.</li>
+      <li>위치는 <b>싱가포르(asia-southeast1)</b>, 보안 규칙은 <b>잠금 모드</b>로 골라요.</li>
+      <li>방을 열 선생님의 구글 이메일을 아래에 적으면 규칙이 만들어져요.</li>
+    </ol>
+    <label for="email">선생님 구글 이메일</label>
+    <input id="email" type="text" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="teacher@gmail.com">
+    <p class="note">같이 쓸 선생님이 있으면 쉼표로 이어 적어요. 여기 적은 이메일만 방을 열 수 있어요.</p>
+    <p class="msg err" id="emailMsg"></p>
+    <ol start="4"><li><b>규칙</b> 탭의 내용을 모두 지우고 아래 규칙을 붙여 넣은 뒤 <b>게시</b>를 눌러요.</li></ol>
+    <textarea id="rules" rows="6" readonly aria-label="붙여 넣을 규칙" placeholder="이메일을 적으면 여기에 규칙이 나와요."></textarea>
+    <div class="row"><button data-copy="rules" id="btnRules" disabled>규칙 복사</button></div>
+  </section>
+
+  <section class="step"><h2><span>4</span>연결 정보 붙여 넣기</h2>
+    <ol>
+      <li>톱니바퀴의 <b>프로젝트 설정</b>을 열고, 아래쪽 <b>내 앱</b>에서 <b>웹(&lt;/&gt;)</b>을 눌러요.</li>
+      <li>닉네임은 아무거나 적고, 호스팅은 체크하지 않아요.</li>
+      <li>화면에 나오는 <code>firebaseConfig = { ... }</code> 부분을 통째로 복사해 붙여 넣어요.</li>
+    </ol>
+    <textarea id="cfg" rows="8" spellcheck="false" aria-label="연결 정보" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;...&quot;,&#10;  authDomain: &quot;...&quot;,&#10;  databaseURL: &quot;...&quot;,&#10;  projectId: &quot;...&quot;,&#10;  ...&#10;};"></textarea>
+    <p class="msg" id="cfgMsg"></p>
+  </section>
+
+  <section class="step"><h2><span>5</span>확인하고 시작하기</h2>
+    <p style="margin:0">3단계에 적은 계정으로 로그인하면, 시험 방을 하나 열었다 닫아서 앞 단계가 다 맞는지 확인해요.</p>
+    <div class="row"><button class="main" id="btnTest" disabled>구글 로그인으로 확인하기</button></div>
+    <p class="msg" id="testMsg" role="status"></p>
+    <div id="done" hidden>
+      <p class="note" style="color:var(--ink2);font-size:16px"><b>내 Pro 주소</b>예요. 즐겨찾기해 두면 교실 컴퓨터가 바뀌어도 이 주소로 바로 연결돼요. 선생님만 쓰는 주소이고, 학생에게는 방을 연 뒤 나오는 QR을 보여 주세요.</p>
+      <div class="row"><code id="myUrl"></code><button data-copy="myUrl">주소 복사</button></div>
+      <div class="row"><button class="main" id="btnGo">점프 Live (Pro) 열기</button></div>
+    </div>
+  </section>
+  <footer>Made by 음악적체육인</footer>
+</main>
+<script src="conn.js"></script>
+<script type="module">
+const $=id=>document.getElementById(id), Q=new URLSearchParams(location.search), SDK='https://www.gstatic.com/firebasejs/10.14.1';
+const S=Q.get('s')||'', TAIL=(S?'&s='+encodeURIComponent(S):'')+(Q.get('club')==='1'?'&club=1':'');
+const url=c=>new URL('monitor.html?c='+c+TAIL,location.href).toString();
+let cfg=null, app=null, M=null, passed='';
+$('domain').textContent=location.hostname;
+const say=(el,t,k)=>{ $(el).textContent=t; $(el).className='msg '+(k||''); };
+{ const c=JLP.get(), f=JLP.decode(c); if(f){ $('now').hidden=false; $('nowName').textContent=f.projectId; $('nowGo').onclick=()=>location.href=url(c); $('nowOff').onclick=()=>{ if(confirm('이 브라우저의 연결을 끊을까요? 파이어베이스에 만든 것은 그대로 남아요.')){ JLP.set(''); $('now').hidden=true; } }; } }
+function refresh(){
+  const list=JLP.emails($('email').value), bad=list.filter(e=>!JLP.okEmail(e)), good=list.length&&!bad.length;
+  $('rules').value=good?JLP.rules(list):''; $('btnRules').disabled=!good;
+  const raw=$('cfg').value.trim(), r=raw?JLP.parse(raw):{};
+  cfg=r.cfg||null; if(raw) say('cfgMsg',cfg?`확인했어요: ${cfg.projectId}`:r.err,cfg?'ok':'err'); else say('cfgMsg','');
+  $('btnTest').disabled=!cfg; if(!cfg||JLP.encode(cfg)!==passed) $('done').hidden=true;
+  if(cfg&&!M) M=Promise.all([import(SDK+'/firebase-app.js'),import(SDK+'/firebase-auth.js'),import(SDK+'/firebase-database.js')]).catch(()=>{ M=null; return null; });   // 미리 받아 둠: 누른 뒤에 받으면 로그인 창이 막힐 수 있음
+}
+$('email').addEventListener('input',()=>{ say('emailMsg',''); refresh(); }); $('cfg').addEventListener('input',refresh);
+$('email').addEventListener('change',()=>{ const b=JLP.emails($('email').value).find(e=>!JLP.okEmail(e)); say('emailMsg',b?`이메일을 다시 확인해 주세요: ${b}`:'','err'); });
+document.addEventListener('click',async e=>{ const b=e.target.closest('[data-copy]'); if(!b) return; const el=$(b.dataset.copy), t=el.value||el.textContent, was=b.textContent;
+  try{ await navigator.clipboard.writeText(t); b.textContent='복사했어요'; }catch(x){ const g=getSelection(); if(el.select) el.select(); else g.selectAllChildren(el); b.textContent='Ctrl+C로 복사하세요'; }
+  setTimeout(()=>b.textContent=was,1600); });
+const wait=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(Object.assign(new Error('timeout'),{code:'timeout'})),ms))]);
+function why(e,mail){ const c=String(e.code||'')+' '+String(e.message||'');
+  if(/unauthorized-domain/.test(c)) return `2단계: 승인된 도메인에 ${location.hostname}을 넣어 주세요.`;
+  if(/operation-not-allowed|configuration-not-found/.test(c)) return '2단계: Authentication에서 Google 로그인을 켜 주세요.';
+  if(/api-key/.test(c)) return '4단계: 연결 정보가 맞지 않아요. 다시 복사해 붙여 넣어 주세요.';
+  if(/popup-blocked/.test(c)) return '로그인 창이 막혔어요. 주소창 오른쪽에서 팝업을 허용하고 다시 눌러 주세요.';
+  if(/popup-closed|cancelled/.test(c)) return '로그인 창이 닫혔어요. 다시 눌러 주세요.';
+  if(/permission[_ ]denied/i.test(c)) return `3단계: ${mail} 계정으로는 방을 열 수 없어요. 규칙에 적은 이메일과 같은지, 규칙을 붙여 넣고 게시했는지 확인해 주세요.`;
+  if(/timeout/.test(c)) return '데이터베이스에 연결되지 않아요. 3단계에서 Realtime Database를 만들었는지, 4단계의 주소가 맞는지 확인해 주세요.';
+  return '확인하지 못했어요: '+(e.message||e); }
+$('btnTest').onclick=async()=>{
+  const c=cfg, code=JLP.encode(c); let mail='', db=null, D=null, room='';
+  $('btnTest').disabled=true; say('testMsg','확인하는 중…');
+  try{
+    const m=await M; if(!m) throw new Error('인터넷 연결을 확인하고 다시 눌러 주세요.'); const [A,U]=m; D=m[2];
+    if(app) await A.deleteApp(app).catch(()=>{}); app=A.initializeApp(c,'protest'); const auth=U.getAuth(app);
+    const pr=new U.GoogleAuthProvider(); pr.setCustomParameters({prompt:'select_account'});
+    const u=(await U.signInWithPopup(auth,pr)).user; mail=u.email||'';
+    db=D.getDatabase(app); room='test_'+Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');
+    await wait(D.update(D.ref(db),{[`rooms/${room}/owner`]:u.uid,[`rooms/${room}/meta`]:{g:1,c:1,max:1,at:Date.now()},[`rooms/${room}/control`]:{ph:'open'},[`users/${u.uid}/rooms/${room}`]:Date.now()}),12000);
+    await wait(D.update(D.ref(db),{[`rooms/${room}/control`]:null,[`rooms/${room}/devs`]:null,[`rooms/${room}/meta`]:null,[`users/${u.uid}/rooms/${room}`]:null}),12000);
+    await wait(D.remove(D.ref(db,`rooms/${room}/owner`)),12000);
+    // 빈 규칙(누구나 쓰기)이면 위 시험도 통과하므로, 막혀야 할 자리에 써 보고 막히는지까지 봄
+    let open=false; try{ await wait(D.set(D.ref(db,'jl_open_check'),1),12000); open=true; await D.remove(D.ref(db,'jl_open_check')); }catch(e){ if(!/permission[_ ]denied/i.test((e.code||'')+' '+e.message)) throw e; }
+    if(open){ say('testMsg','3단계: 데이터베이스가 누구나 쓸 수 있게 열려 있어요. 위의 규칙을 붙여 넣고 게시해 주세요.','err'); return; }
+    passed=code; JLP.set(code); $('myUrl').textContent=url(code); $('btnGo').onclick=()=>location.href=url(code); $('done').hidden=false; say('testMsg','모두 맞아요. 이제 쓸 수 있어요.','ok');
+  }catch(e){ console.warn(e); say('testMsg',why(e,mail),'err'); }
+  finally{ $('btnTest').disabled=!cfg; }
+};
+refresh();
+</script>
+</body>
+</html>

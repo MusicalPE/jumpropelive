@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>점프 라이브 v1.7.0</title>
+<title>점프 라이브 v1.8.0</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <style>
   :root{
@@ -374,7 +374,7 @@ h1,.bar .cls,.tile .who .nm{font-family:'Jua',sans-serif;font-weight:400;letter-
 <div class="wrap">
   <header>
     <div class="mark"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
-    <h1>점프 라이브<span class="ver">v1.7.0</span></h1>
+    <h1>점프 라이브<span class="ver">v1.8.0</span></h1>
     <div class="hdr-tools" id="hdrTools" hidden><button id="btnQr" title="들어오는 QR 띄우기">QR</button><button id="btnHub" title="전자 줄넘기 허브(USB) 열기·닫기">줄넘기 허브</button><button id="btnChk" title="수업 전·쉬는 시간에 줄넘기·카메라가 잘 세는지 세 번씩 뛰어 확인해요 (기록에 안 들어가요)">줄넘기 점검</button><button id="btnBig" title="교실 뒤에서도 보이게 이름·숫자를 크게">큰 글씨</button><button id="btnMusic" title="배경음악 (놀이 중에도 써요)">음악</button><button id="btnDev" title="돌려 쓰는 기기(노트북·태블릿) 찾기" hidden>기기</button><button id="btnLm" title="다른 학교와 같은 시각에 함께 뛰기 (실시간 대결 · 함께 박 깨기)" hidden>학교와 함께</button></div>
     <span class="demo" id="demoTag" hidden>시험 모드 — 가짜 학생으로 움직여요 (Firebase 안 씀)</span>
     <div class="spacer"></div>
@@ -628,6 +628,7 @@ h1,.bar .cls,.tile .who .nm{font-family:'Jua',sans-serif;font-weight:400;letter-
 <div aria-hidden="true" style="position:fixed;left:-9999px;top:0;font-size:min(42vh,40vw);font-weight:800;opacity:.01;pointer-events:none">0123456789시작끝!</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="conn.js"></script>
 <script type="module">
 /* =========================================================================================
    줄넘기 현황판 — 선생님 화면
@@ -636,7 +637,13 @@ h1,.bar .cls,.tile .who .nm{font-family:'Jua',sans-serif;font-weight:400;letter-
    전송 방식은 BACKEND 하나에 모음 (Firebase / 시험 모드) — 나중에 다른 서버로 바꿀 때 이것만 바꾸면 됨
    ========================================================================================= */
 const VER='0.5.6';
-const FB_CONFIG={ apiKey:'AIzaSyDimPwJ974Pmn9wcgwFZFWUBQPaOra5chQ', authDomain:'jumpropelive.firebaseapp.com',
+// 점프 Live (Pro): ?c=연결정보 또는 ?pro=1(이 브라우저에 기억한 연결) — 선생님 자기 파이어베이스로 방을 엶. 없으면 만든 사람의 것(허락된 계정만)
+const PRO_C=(()=>{ const q=new URLSearchParams(location.search), c=q.get('c'); if(q.get('demo')==='1'||q.get('lite')==='1'||(!c&&q.get('pro')!=='1')) return null;
+  const f=c&&JLP.decode(c); if(f){ JLP.set(c); return f; }
+  const m=JLP.decode(JLP.get()); if(m) return m;
+  location.replace('pro.html'+(q.get('s')?'?s='+encodeURIComponent(q.get('s'))+(q.get('club')==='1'?'&club=1':''):'')); return null; })();
+const PRO=!!PRO_C;
+const FB_CONFIG=PRO_C||{ apiKey:'AIzaSyDimPwJ974Pmn9wcgwFZFWUBQPaOra5chQ', authDomain:'jumpropelive.firebaseapp.com',
   databaseURL:'https://jumpropelive-default-rtdb.asia-southeast1.firebasedatabase.app', projectId:'jumpropelive',
   storageBucket:'jumpropelive.firebasestorage.app', messagingSenderId:'727527484238', appId:'1:727527484238:web:aaed6e0585ee7db7228c1f' };
 const FB_SDK='https://www.gstatic.com/firebasejs/10.14.1';
@@ -656,7 +663,7 @@ async function firebaseBackend(){
   let unsub=[];
   const B={
     now:()=>Date.now()+off,
-    onUser:cb=>U.onAuthStateChanged(auth,u=>cb(u?{uid:u.uid,name:u.displayName||u.email||''}:null)),
+    onUser:cb=>U.onAuthStateChanged(auth,u=>cb(u?{uid:u.uid,name:u.displayName||u.email||'',mail:u.email||''}:null)),
     signIn:()=>U.signInWithPopup(auth,new U.GoogleAuthProvider()),
     signOut:()=>U.signOut(auth),
     async openRoom(room,meta){
@@ -752,6 +759,7 @@ const APPM=!!SHELL;
 // 점프 Live (Lite): ?s=껍데기&lite=1 — Firebase·구글 로그인 없이 그 학교 시트(6판 껍데기)로 방을 돌림. 다른 학교도 쓸 수 있는 보급판
 const LITE=APPM&&Q.get('lite')==='1';
 const CLUB=Q.get('club')==='1', SCH=CLUB?'클럽':'학교';   // 클럽판(스포츠클럽·도장)에서 열면 '학교' 대신 '클럽'
+const jrOk=()=>LITE?JR.lite:PRO?JR.live||JR.lite:JR.live;   // 결과를 시트에 넣을 수 있는 껍데기인지 (Pro는 일반 껍데기 6판부터)
 const JR={ students:[], types:[], live:false, lite:false, admin:null, cur:null };
 function sessGet(){ if(CLOUD) return CLOUD_TOK; try{ const v=JSON.parse(localStorage.getItem('jumpropeAdminSession')||'null'); if(v&&v.token&&Date.now()-v.ts<24*3600e3) return v.token; }catch(e){} return null; }
 function sessSet(t){ if(CLOUD){ CLOUD_TOK=t; return; } try{ localStorage.setItem('jumpropeAdminSession',JSON.stringify({token:t,ts:Date.now()})); }catch(e){} }
@@ -816,7 +824,7 @@ function appRoster(){
   JR.cur=groups;
   const cnt=groups.reduce((a,x)=>a+Object.keys(x.names).length,0);
   const nc=groups.filter(x=>x.g>0).length;
-  $('appInfo').innerHTML=(nc>1?`${nc}개 반 함께 · `:'')+`${cnt}명 — 함께 수업하는 반을 모두 눌러 고르세요`+((LITE?JR.lite:JR.live)?'':' · <span class="err">이 '+SCH+' 껍데기는 점프 라이브판이 아니라 결과가 자동 저장되지 않아요</span>');
+  $('appInfo').innerHTML=(nc>1?`${nc}개 반 함께 · `:'')+`${cnt}명 — 함께 수업하는 반을 모두 눌러 고르세요`+(jrOk()?'':' · <span class="err">이 '+SCH+' 껍데기는 점프 라이브판이 아니라 결과가 자동 저장되지 않아요</span>');
 }
 
 /* ---------- 화면 상태 ---------- */
@@ -855,8 +863,15 @@ function setupInit(){
     $('roster').value=nm.map((x,i)=>(i+1)+' '+x).join('\n'); info(); }
 }
 function genKey(){ return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
-function studentUrl(){ const u=new URL('./',location.href); u.search='?room='+S.room+(LITE?'&ls='+encodeURIComponent(SHELL):'')+(CLUB?'&club=1':''); return u.toString(); }
+function studentUrl(){ const u=new URL('./',location.href); u.search='?room='+S.room+(LITE?'&ls='+encodeURIComponent(SHELL):PRO?'&db='+JLP.host(FB_CONFIG.databaseURL):'')+(CLUB?'&club=1':''); return u.toString(); }
 
+// 규칙이 막음: Pro면 규칙에 적은 이메일과 다른 계정, 아니면 허락되지 않은 계정
+const denied=e=>/permission[_ ]denied/i.test((e&&(e.code||''))+' '+(e&&e.message||e));
+function noRight(){
+  const who=USER&&USER.mail?` (지금 로그인: ${esc(USER.mail)})`:'', q=SHELL?'?s='+encodeURIComponent(SHELL)+(CLUB?'&club=1':''):'';
+  $('setupErr').innerHTML=PRO?`방을 열 권한이 없어요${who}. 설치 도우미 3단계 규칙에 적은 이메일로 로그인했는지, 규칙을 게시했는지 확인해 주세요. <a href="pro.html${q}">설치 도우미 열기</a>`
+    :`이 화면은 허락된 계정만 방을 열 수 있어요${who}. 내 파이어베이스를 연결하면 점프 Live (Pro)로 똑같이 쓸 수 있어요. <a href="pro.html${q}">Pro 연결하기</a>`;
+}
 async function openRoom(){
   $('setupErr').textContent='';
   const type=APPM?$('selType').value:'';
@@ -877,7 +892,7 @@ async function openRoom(){
   try{
     const room=genKey();
     try{ await B.openRoom(room,meta); }
-    catch(e){ if(tc&&!LITE&&!DEMO) throw new Error('선생님 자리를 넣지 못했어요 — 점프 라이브 Firebase 규칙을 새 판으로 올리거나 "선생님도 함께 뛰기"를 끄고 열어 주세요 ('+(e.message||e)+')');
+    catch(e){ if(tc&&!LITE&&!DEMO&&!denied(e)) throw new Error('선생님 자리를 넣지 못했어요 — 점프 라이브 Firebase 규칙을 새 판으로 올리거나 "선생님도 함께 뛰기"를 끄고 열어 주세요 ('+(e.message||e)+')');
       if(LITE||DEMO||meta.list===plainList) throw e;   // 예전 규칙(빠진 번호를 모름)이면 빠진 번호 없이 다시
       if(plainList) meta.list=plainList; else delete meta.list; await B.openRoom(room,meta); }
     Object.assign(S,{room,groups,type,devs:{},ctl:{ph:'open'},lastRun:null,prevCnt:{},endShown:''});
@@ -885,7 +900,7 @@ async function openRoom(){
     $('clsName').textContent=clsLabel(groups)+(type?` · ${type}`:''); view('vLive'); $('vLive').style.display='flex';
     B.watch(room,d=>{ S.devs=d; trackRate(d); renderSoon(); });
     render(); showQr();
-  }catch(e){ console.error(e); $('setupErr').textContent='방을 열지 못했어요: '+(e.message||e); }
+  }catch(e){ console.error(e); if(!LITE&&!DEMO&&denied(e)) noRight(); else $('setupErr').textContent='방을 열지 못했어요: '+(e.message||e); }
   $('btnOpen').disabled=false; $('btnOpen').textContent='방 열기';
 }
 async function closeRoom(){
@@ -1589,7 +1604,7 @@ async function chalFinish(){
   const m=savedRuns(); m[run.id]=m[run.id]||'chal'; store.set('jrl_saved',JSON.stringify(m)); S.copied=run.id;   // 다음 시작 때 '저장 안 됨' 경고가 안 뜨게
   chalRender(); chalLogRender();
   if(APPM&&$('chSave').checked&&r.id&&cnt>0){
-    if(!(LITE?JR.lite:JR.live)){ CH.msg='자동 기록이 안 돼요 — 이 '+SCH+' 껍데기가 '+(LITE?'6판':'점프 라이브판')+'이 아니에요'; CH.bad=true; return chalRender(); }
+    if(!jrOk()){ CH.msg='자동 기록이 안 돼요 — 이 '+SCH+' 껍데기가 '+(LITE?'6판':'점프 라이브판')+'이 아니에요'; CH.bad=true; return chalRender(); }
     const tok=JR.admin||sessGet(); if(!tok){ CH.msg='관리자 로그인이 끝나서 기록하지 못했어요 (도전 기록은 아래 목록에 남아 있어요)'; CH.bad=true; return chalRender(); }
     try{ const res=await rpc('addLiveRecordsAdmin',[tok,S.type,[{id:r.id,count:cnt}],run.id]); CH.msg=res.already?'이미 기록한 도전이에요':`✓ 시트에 ${cnt}회 기록했어요 (${S.type})`;
       try{ if(window.opener&&!window.opener.closed) window.opener.postMessage({type:'jumplive-saved'},location.origin); }catch(e){} }
@@ -1930,7 +1945,7 @@ async function relayDone(){
   const sum=RL.legs.reduce((a,x)=>a+x.cnt,0); big('끝!'); beep(1046,.15,.25); setTimeout(()=>beep(1318,.3,.25),160); relayRender();
   const rows=RL.legs.filter(x=>x.id&&x.cnt>0).map(x=>({id:x.id,count:x.cnt}));
   if(APPM&&$('rlSave').checked&&rows.length){
-    if(!(LITE?JR.lite:JR.live)){ RL.msg='자동 기록이 안 돼요 — 이 '+SCH+' 껍데기가 '+(LITE?'6판':'점프 라이브판')+'이 아니에요'; RL.bad=true; return relayRender(); }
+    if(!jrOk()){ RL.msg='자동 기록이 안 돼요 — 이 '+SCH+' 껍데기가 '+(LITE?'6판':'점프 라이브판')+'이 아니에요'; RL.bad=true; return relayRender(); }
     const tok=JR.admin||sessGet(); if(!tok){ RL.msg='관리자 로그인이 끝나서 기록하지 못했어요'; RL.bad=true; return relayRender(); }
     try{ const res=await rpc('addLiveRecordsAdmin',[tok,S.type,rows,RL.id]); RL.msg=res.already?'이미 기록한 릴레이예요':`✓ 시트에 ${res.saved}명 기록했어요 (${S.type})`;
       try{ if(window.opener&&!window.opener.closed) window.opener.postMessage({type:'jumplive-saved'},location.origin); }catch(e){} }
@@ -2278,7 +2293,7 @@ function resSaveUi(msg,bad,needPw,retry){
 }
 async function saveResult(){
   const id=S.lastRun&&S.lastRun.id; if(!id) return;
-  if(!(LITE?JR.lite:JR.live)) return resSaveUi('자동 저장이 안 돼요 — 이 '+SCH+' 껍데기가 점프 라이브판이 아니에요. 결과 복사로 옮겨 주세요',true);
+  if(!jrOk()) return resSaveUi('자동 저장이 안 돼요 — 이 '+SCH+' 껍데기가 점프 라이브판이 아니에요. 결과 복사로 옮겨 주세요',true);
   if(savedRuns()[id]) return resSaveUi();
   const rows=resultRows().filter(r=>r.id&&r.cnt>0).map(r=>({id:r.id,count:r.cnt,best:Math.min(r.best||0,r.cnt)}));   // best: 한 번에 최고 연속 (점프 라이브판 5판부터 시트에 남음)
   if(!rows.length) return resSaveUi('저장할 기록이 없어요',true);
@@ -2533,6 +2548,7 @@ setInterval(()=>{ if(S.room) render(); },3000);   // 신호가 끊긴 기기를 
     ['btnRelay','btnTrel'].forEach(v=>{ const o=$('gameSel').querySelector(`option[value="${v}"]`); if(o) o.remove(); });
     $('btnOut').hidden=true;
   }
+  if(PRO){ document.title='점프 Live (Pro)'; const h=document.querySelector('header h1'); if(h) h.innerHTML='점프 Live<span class="ver">Pro · '+(h.querySelector('.ver')||{}).textContent+'</span>'; }
   try{ B=DEMO?demoBackend():LITE?liteBackend():await firebaseBackend(); slWrap(); }
   catch(e){ console.error(e); view('vLogin'); $('loginErr').textContent='Firebase를 불러오지 못했어요 — 인터넷을 확인하세요'; $('btnIn').disabled=true; return; }
   B.onUser(async u=>{

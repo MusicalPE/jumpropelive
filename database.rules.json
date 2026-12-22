@@ -23,7 +23,7 @@
       "$room": {
         ".read": "$room.matches(/^[A-Za-z0-9_-]{20,64}$/)",
         "owner": {
-          ".write": "auth != null && $room.matches(/^[A-Za-z0-9_-]{20,64}$/) && ((!data.exists() && newData.val() == auth.uid) || (data.val() == auth.uid && !newData.exists() && !newData.parent().child('control').exists()))",
+          ".write": "auth != null && $room.matches(/^[A-Za-z0-9_-]{20,64}$/) && ((!data.exists() && newData.val() == auth.uid && auth.token.email_verified == true && __EMAILS__) || (data.val() == auth.uid && !newData.exists() && !newData.parent().child('control').exists()))",
           ".validate": "newData.isString()"
         },
         "meta": {

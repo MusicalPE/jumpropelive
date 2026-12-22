@@ -999,7 +999,9 @@ function diff(){
    보내는 것: 학년·반·번호·횟수·분당·상태 (이름·영상은 보내지 않음. 이름은 선생님 현황판이 자기 학교 명단에서 붙임)
    자리: rooms/{방열쇠}/devs/{기기번호} — 한 학생이 두 기기로 들어오면 현황판이 같은 번호 기기 2개로 알아챔
    전송 방식은 LIVE_T(아래) 하나에 모아 둠 — 나중에 Firebase 대신 다른 서버로 바꿀 때 이것만 갈아끼우면 됨 */
-const FB_CONFIG={ apiKey:'AIzaSyDimPwJ974Pmn9wcgwFZFWUBQPaOra5chQ', authDomain:'jumpropelive.firebaseapp.com',
+// 점프 Live (Pro): &db=그 선생님 파이어베이스의 데이터베이스 주소 (파이어베이스 주소만 받음). 학생은 로그인이 없어 주소만 있으면 됨
+const PRO_DB=(v=>/^[a-z0-9-]+\.(firebaseio\.com|[a-z0-9-]+\.firebasedatabase\.app)$/.test(v)?v:'')(Q.get('db')||'');
+const FB_CONFIG=PRO_DB?{ databaseURL:'https://'+PRO_DB, projectId:PRO_DB.split('.')[0].replace(/-default-rtdb$/,'') }:{ apiKey:'AIzaSyDimPwJ974Pmn9wcgwFZFWUBQPaOra5chQ', authDomain:'jumpropelive.firebaseapp.com',
   databaseURL:'https://jumpropelive-default-rtdb.asia-southeast1.firebasedatabase.app', projectId:'jumpropelive',
   storageBucket:'jumpropelive.firebasestorage.app', messagingSenderId:'727527484238', appId:'1:727527484238:web:aaed6e0585ee7db7228c1f' };
 const FB_SDK='https://www.gstatic.com/firebasejs/10.14.1';
