@@ -16,6 +16,7 @@ h1,h2{font-family:Jua,sans-serif;font-weight:400;margin:0;line-height:1.3} h1{fo
 .lead{margin:8px 0 0;color:var(--ink2)} .note{margin:8px 0 0;font-size:14px;color:var(--muted)}
 .step{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 22px;min-width:0}
 .step h2{font-size:21px;display:flex;gap:10px;align-items:baseline;margin-bottom:10px} .step h2 span{color:var(--accent);min-width:1em}
+h3{font-size:17px;margin:22px 0 4px} h3+p{margin:0}
 ol{margin:0 0 12px;padding-left:22px} li{margin:3px 0} a{color:var(--accent-ink);font-weight:700}
 label{display:block;font-weight:700;margin-top:14px}
 input,textarea{display:block;width:100%;margin-top:6px;border:1px solid #CBD5E1;border-radius:14px;padding:12px 14px;font:16px/1.5 Pretendard,sans-serif;color:var(--ink);background:#fff}
@@ -28,6 +29,7 @@ button.main{background:var(--accent-ink);border-color:var(--accent-ink);color:#f
 button:disabled{opacity:.45;cursor:default}
 .msg{font-weight:700;margin:10px 0 0} .msg:empty{display:none} .msg.ok{color:var(--ok)} .msg.err{color:var(--red)}
 .now{background:var(--soft);border:1px solid #FBD3C4;border-radius:20px;padding:16px 22px} .now p{margin:0}
+#now,#steps{display:grid;gap:16px;min-width:0}
 [hidden]{display:none!important}
 footer{text-align:center;color:var(--muted);font-size:14px}
 </style>
@@ -40,11 +42,41 @@ footer{text-align:center;color:var(--muted);font-size:14px}
     <p class="note">처음 한 번만 하면 되고, 컴퓨터에서 15~20분쯤 걸려요. 무료 요금제로 쓰고 카드 등록도 필요 없어요. 설치 없이 쓰고 싶으면 점프 Live (Lite)를 그대로 쓰면 돼요.</p>
   </div>
 
-  <div class="now" id="now" hidden>
-    <p>이 브라우저는 이미 <b id="nowName"></b>에 연결되어 있어요.</p>
-    <div class="row"><button id="nowGo">점프 Live (Pro) 열기</button><button id="nowOff">연결 끊기</button></div>
+  <div id="now" hidden>
+    <div class="now">
+      <p>이 브라우저는 <b id="nowName"></b>에 연결되어 있어요.</p>
+      <div class="row"><button class="main" id="nowGo">점프 Live (Pro) 열기</button><button id="nowOff">연결 끊기</button></div>
+    </div>
+    <section class="step"><h2>함께 쓸 선생님 추가하기</h2>
+      <p style="margin:0">새 선생님은 파이어베이스를 만들지 않아도 돼요. 이메일을 더하고 주소만 보내면 같이 쓸 수 있어요.</p>
+      <label for="addMail">방을 열 수 있는 선생님 이메일</label>
+      <input id="addMail" type="text" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="teacher@gmail.com, new@gmail.com">
+      <p class="note" id="addNote"></p>
+      <p class="msg err" id="addMsg"></p>
+      <h3>1. 새 규칙 복사하기</h3>
+      <p>위에 적은 이메일로 만든 규칙이에요. 누르면 복사돼요.</p>
+      <div class="row"><button id="addCopy" disabled>규칙 복사</button></div>
+      <h3>2. 파이어베이스에 붙여 넣기</h3>
+      <ol>
+        <li>아래 단추를 눌러 <b>파이어베이스 콘솔</b>을 열어요. 로그인하라고 하면 <b>처음 연결할 때 쓴 구글 계정</b>으로 들어가요.</li>
+        <li>화면 위쪽 프로젝트 이름이 <b class="pj"></b>인지 확인해요. 다르면 이름을 눌러 바꿔요.</li>
+        <li>왼쪽 메뉴에서 <b>Realtime Database</b>를 눌러요. 바로 옆에 있는 Firestore가 아니에요.</li>
+        <li>위쪽의 <b>규칙</b> 탭을 눌러요.</li>
+        <li>글 상자 안을 한 번 누르고, <b>Ctrl+A</b>로 모두 고른 다음 <b>Ctrl+V</b>로 붙여 넣어요. 맥은 Ctrl 대신 Command예요.</li>
+        <li><b>게시</b>를 눌러요. 누르지 않으면 바뀌지 않아요.</li>
+      </ol>
+      <div class="row"><button id="addOpen">파이어베이스 규칙 화면 열기</button></div>
+      <p class="note">단추를 누르면 보통 규칙 탭까지 바로 열려요. 다른 화면이 나오면 <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">콘솔 첫 화면</a>에서 <b class="pj"></b> 프로젝트를 골라 위 순서대로 가면 돼요.</p>
+      <h3>3. 새 선생님께 주소 보내기</h3>
+      <p>새 선생님이 주소를 열어, 위에 적은 구글 계정으로 로그인하면 끝이에요.</p>
+      <div class="row"><button id="addUrl">보낼 주소 복사</button></div>
+      <p class="note" id="addWho"></p>
+      <p class="note">그만 쓸 선생님은 이메일을 지우고 규칙을 다시 게시하면 돼요.</p>
+    </section>
+    <div class="row" style="justify-content:center"><button id="redo">처음부터 다시 연결하기</button></div>
   </div>
 
+  <div id="steps">
   <section class="step"><h2><span>1</span>파이어베이스 프로젝트 만들기</h2>
     <ol>
       <li><a href="https://console.firebase.google.com/" target="_blank" rel="noopener">파이어베이스 콘솔</a>에 선생님 구글 계정으로 들어가 <b>프로젝트 만들기</b>를 눌러요.</li>
@@ -97,6 +129,7 @@ footer{text-align:center;color:var(--muted);font-size:14px}
       <div class="row"><button class="main" id="btnGo">점프 Live (Pro) 열기</button></div>
     </div>
   </section>
+  </div>
   <footer>Made by 음악적체육인</footer>
 </main>
 <script src="conn.js"></script>
@@ -107,7 +140,24 @@ const url=c=>new URL('monitor.html?c='+c+TAIL,location.href).toString();
 let cfg=null, app=null, M=null, passed='';
 $('domain').textContent=location.hostname;
 const say=(el,t,k)=>{ $(el).textContent=t; $(el).className='msg '+(k||''); };
-{ const c=JLP.get(), f=JLP.decode(c); if(f){ $('now').hidden=false; $('nowName').textContent=f.projectId; $('nowGo').onclick=()=>location.href=url(c); $('nowOff').onclick=()=>{ if(confirm('이 브라우저의 연결을 끊을까요? 파이어베이스에 만든 것은 그대로 남아요.')){ JLP.set(''); $('now').hidden=true; } }; } }
+// 규칙에 적은 이메일은 이 브라우저에만 기억 (jrl_pro_mail: {p:프로젝트, m:이메일들}) — 선생님을 더할 때 원래 이메일이 빠지지 않게
+const mailGet=p=>{ try{ const v=JSON.parse(localStorage.getItem('jrl_pro_mail')||'null'); return v&&v.p===p&&Array.isArray(v.m)?v.m.join(', '):''; }catch(e){ return ''; } };
+const mailSet=(p,m)=>{ try{ localStorage.setItem('jrl_pro_mail',JSON.stringify({p,m})); }catch(e){} };
+async function copy(b,t){ const was=b.dataset.was||(b.dataset.was=b.textContent); try{ await navigator.clipboard.writeText(t); b.textContent='복사했어요'; }catch(x){ prompt('Ctrl+C로 복사하세요',t); } setTimeout(()=>b.textContent=was,1600); }
+{ const c=JLP.get(), f=JLP.decode(c); if(f){
+  const p=f.projectId, off=()=>{ $('now').hidden=true; $('steps').hidden=false; };
+  $('now').hidden=false; $('steps').hidden=true; $('nowName').textContent=p; document.querySelectorAll('.pj').forEach(e=>e.textContent=p); $('nowGo').onclick=()=>location.href=url(c);
+  $('nowOff').onclick=()=>{ if(confirm('이 브라우저의 연결을 끊을까요? 파이어베이스에 만든 것은 그대로 남아요.')){ JLP.set(''); off(); } }; $('redo').onclick=off;
+  const el=$('addMail'), was=mailGet(p); el.value=was;
+  $('addNote').textContent=was?'쉼표로 이어 새 선생님 이메일을 더해요. 지금 있는 이메일은 지우지 마세요.':'원래 쓰던 선생님 이메일까지 모두 쉼표로 이어 적어요. 빠진 선생님은 방을 열 수 없게 돼요.';
+  $('addWho').textContent=S.indexOf('cloud:')===0?'점퍼스 3은 새 선생님이 이 공간의 선생님으로 먼저 들어와 있어야 명단을 볼 수 있어요.':'명단을 불러오고 기록을 저장하려면 관리자 비밀번호도 알려 주세요.';
+  const list=()=>JLP.emails(el.value), ok=()=>{ const l=list(); return l.length>0&&l.every(JLP.okEmail); };
+  el.oninput=()=>{ $('addCopy').disabled=!ok(); $('addMsg').textContent=''; }; el.oninput();
+  el.onchange=()=>{ const b=list().find(e=>!JLP.okEmail(e)); $('addMsg').textContent=b?`이메일을 다시 확인해 주세요: ${b}`:''; };
+  $('addCopy').onclick=e=>{ mailSet(p,list()); copy(e.target,JLP.rules(list())); };
+  $('addOpen').onclick=()=>window.open(`https://console.firebase.google.com/project/${encodeURIComponent(p)}/database/${encodeURIComponent(JLP.host(f.databaseURL).split('.')[0])}/rules`,'_blank','noopener');
+  $('addUrl').onclick=e=>copy(e.target,url(c));
+} }
 function refresh(){
   const list=JLP.emails($('email').value), bad=list.filter(e=>!JLP.okEmail(e)), good=list.length&&!bad.length;
   $('rules').value=good?JLP.rules(list):''; $('btnRules').disabled=!good;
@@ -146,7 +196,7 @@ $('btnTest').onclick=async()=>{
     // 빈 규칙(누구나 쓰기)이면 위 시험도 통과하므로, 막혀야 할 자리에 써 보고 막히는지까지 봄
     let open=false; try{ await wait(D.set(D.ref(db,'jl_open_check'),1),12000); open=true; await D.remove(D.ref(db,'jl_open_check')); }catch(e){ if(!/permission[_ ]denied/i.test((e.code||'')+' '+e.message)) throw e; }
     if(open){ say('testMsg','3단계: 데이터베이스가 누구나 쓸 수 있게 열려 있어요. 위의 규칙을 붙여 넣고 게시해 주세요.','err'); return; }
-    passed=code; JLP.set(code); $('myUrl').textContent=url(code); $('btnGo').onclick=()=>location.href=url(code); $('done').hidden=false; say('testMsg','모두 맞아요. 이제 쓸 수 있어요.','ok');
+    passed=code; JLP.set(code); { const l=JLP.emails($('email').value); if(l.length&&l.every(JLP.okEmail)) mailSet(c.projectId,l); } $('myUrl').textContent=url(code); $('btnGo').onclick=()=>location.href=url(code); $('done').hidden=false; say('testMsg','모두 맞아요. 이제 쓸 수 있어요.','ok');
   }catch(e){ console.warn(e); say('testMsg',why(e,mail),'err'); }
   finally{ $('btnTest').disabled=!cfg; }
 };
