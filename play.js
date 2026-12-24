@@ -3,7 +3,7 @@
 import {BOSS,BUILD} from './play-list.js?v=190';
 let A,$,on=false,kind='boss',G=null,U=null,W=0,H=0,L=0,tickT=0,raf=0,parts=[],pets=[],petKey='',BX=0,BY=0,BH=0,dur=180,lvl=1,rt=60,force=0;
 const IMG=n=>'img/play/'+n+'.webp', LISTS={boss:BOSS,build:BUILD};
-const PER={boss:[10,20,35,45,60],build:[15,30,45,60]}, RARE_PER=80, RARE_P=.15, GOAL=10;   // 한 사람 몫(회) · 드문 것 몫 · 드문 것이 나올 확률 · 줄다리기 끝까지 당기는 평균 차이
+const PER={boss:[20,40,60,80,100],build:[30,60,90,120]}, RARE_PER=150, RARE_P=.15, GOAL=10;   // 3분일 때 한 사람 몫(회), 시간을 바꾸면 그만큼 늘고 줄어듦 · 드문 것 몫 · 드문 것이 나올 확률 · 줄다리기 끝까지 당기는 평균 차이
 const rare=x=>x&&x[x.length-1]===1, IM={}, load=n=>IM[n]||(IM[n]=Object.assign(new Image(),{src:IMG(n)}));
 const CSS=`
 #play .ch-main{grid-template-columns:1fr 300px}
@@ -67,7 +67,7 @@ const shuf=a=>{ a=a.slice(); for(let i=a.length;i>1;){ const j=Math.random()*i--
 function draw(k){ const all=LISTS[k], n=PER[k].length, base=shuf(all.filter(x=>!rare(x))), un=base.filter(x=>!BOOK.n[x[0]]).slice(0,2);
   const X=shuf([...un,...base.filter(x=>!un.includes(x))].slice(0,n)), r=all.filter(rare); if(r.length&&(force||Math.random()<RARE_P)) X[n-1]=shuf(r)[0];
   const people=Math.max(1,(A.S.rows||[]).filter(A.here).length||(A.S.rows||[]).length);
-  return X.map((x,i)=>({k:x[0],nm:x[1],cell:x[2],rare:rare(x),full:Math.max(10,Math.round(people*(rare(x)?RARE_PER:PER[k][i])*lvl/10)*10)})); }
+  return X.map((x,i)=>({k:x[0],nm:x[1],cell:x[2],rare:rare(x),full:Math.max(10,Math.round(people*(rare(x)?RARE_PER:PER[k][i])*lvl*dur/180/10)*10)})); }
 /* ---- 자리 잡기 ---- */
 const teamOf=r=>A.TM.map[r.k]===1?1:0;
 function people(){ const all=A.S.rows||[], live=all.filter(r=>A.here(r)||cnt(r)>0); return live.length?live:all.slice(); }
@@ -96,7 +96,7 @@ const later=(f,ms)=>{ const g=G; g.to.push(setTimeout(()=>{ if(G===g&&on) f(); }
 function idle(){ clear(); G={id:'',phase:'idle',al:[],to:[],i:0,L:null}; if(kind==='tug') U={w:[0,0],rd:1,x:0,ids:[],tot:{},best:{}}; petKey=''; view(); syncPets(); lay(); render(); }
 function view(){ const t=kind==='tug'; st.classList.toggle('tug',t); $('plT').textContent=TITLE[kind]; $('plCls').textContent=A.clsLabel(A.S.groups); $('plTeam').hidden=!t; $('plDex').hidden=t; $('plDurS').hidden=t; $('plLvS').hidden=t; $('plRtS').hidden=!t; ['plDurS','plLvS','plRtS'].forEach(i=>$(i).style.display=$(i).hidden?'none':'');
   $('plLvN').textContent=kind==='boss'?'보스 체력':'만드는 양'; const b=BOOK.best[kind];
-  $('plTip').textContent=t?'한 사람 평균으로 겨뤄서 인원이 달라도 공평해요 · 3판 2승':(kind==='boss'?'보스마다 체력이 들어온 인원에 맞춰 저절로 정해져요':'만드는 양이 들어온 인원에 맞춰 저절로 정해져요')+(b?` · 우리 반 최고 ${b}${kind==='boss'?'마리':'가지'}`:'');
+  $('plTip').textContent=t?'한 사람 평균으로 겨뤄서 인원이 달라도 공평해요 · 3판 2승':(kind==='boss'?'보스 체력은 인원과 시간에 맞춰 저절로 정해져요':'만드는 양은 인원과 시간에 맞춰 저절로 정해져요')+(b?` · 우리 반 최고 ${b}${kind==='boss'?'마리':'가지'}`:'');
   vis(bo,0); vis(hp,0); bd.style.display='none'; vis(q0,!t); st.querySelectorAll('.pl-sc').forEach((e,i)=>{ e.hidden=!t; e.querySelector('b').textContent=A.TEAM_C[i][0]+' 팀'; });
   $('plRow').innerHTML=t?'':PER[kind].map(()=>'<div class="pl-m">?</div>').join(''); }
 export function open(api,k){ if(!A){ A=api; $=A.$; build(); } if(A.S.ctl.ph==='go') return alert('지금 뛰는 중이에요. 끝난 뒤에 열어 주세요.');

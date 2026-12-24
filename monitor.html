@@ -1797,7 +1797,7 @@ function raceFinish(){ RC.phase='done'; if(!RC.n) beep(392,.4,.2); raceRender();
 // 보스 잡기 · 함께 만들기 · 줄다리기 (1.9.0): 열 때만 play.js 를 불러옴
 const PLAY={ m:null, one:false };
 async function playOpen(k){ if(S.ctl.ph==='go') return alert('지금 뛰는 중이에요. 끝난 뒤에 열어 주세요.');
-  if(!PLAY.m) try{ PLAY.m=await import('./play.js?v=191'); }catch(e){ console.error(e); return alert('놀이를 불러오지 못했어요 — 인터넷을 확인하고 다시 눌러 주세요'); }
+  if(!PLAY.m) try{ PLAY.m=await import('./play.js?v=192'); }catch(e){ console.error(e); return alert('놀이를 불러오지 못했어요 — 인터넷을 확인하고 다시 눌러 주세요'); }
   PLAY.m.open({S,$,esc,store,beep,end,modeGo,modeTime,cheer,here,petKind,rcImg,clsLabel,TM,tmLoad,tmSave,tmShuffle,tmTeams,TEAM_C,teamDlgOpen,modeCloseAll,render,B:()=>B,key:()=>DEMO?'demo':LITE?'lite':SHELL||'solo'},k); }
 $('btnBoss').onclick=()=>playOpen('boss'); $('btnBuild').onclick=()=>playOpen('build'); $('btnTug').onclick=()=>playOpen('tug');
 if(DEMO) window.PLAYT=PLAY;   // 시험용
