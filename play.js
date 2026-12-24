@@ -173,7 +173,7 @@ export function finish(){
   G.phase='done'; while(!G.trans&&n<G.L.length&&sum>=base+G.L[n].full){ base+=G.L[n].full; got(G.L[n].k); ally(G.L[n],BH*.6); n++; }
   (G.to||[]).forEach(clearTimeout); if(G.trans&&G.al.length<n) ally(G.L[n-1],BH*.6); G.i=n; vis(bo,0); vis(hp,0); bd.style.display='none'; vis(q0,0); st.classList.remove('dark'); st.classList.add('end'); mini();
   const bs=kind==='boss', un=bs?'마리':'가지', old=BOOK.best[kind]||0, all=n>=G.L.length; if(n>old){ BOOK.best[kind]=n; A.store.set(bkKey(),JSON.stringify(BOOK)); } if(!n) A.beep(392,.4,.2);
-  say(n?(bs?`보스 ${n}마리가 우리 편!`:`${n}가지를 만들었어요!`):'아깝다!',all?(bs?'오늘 보스를 모두 깨웠어요':'오늘 만들 것을 모두 완성했어요'):n>old&&old?`우리 반 새 기록! (지난 최고 ${old}${un})`:`다음엔 ${n+1}번째까지 가 봐요`); $('plCh').innerHTML=A.cheer(''); render(); return true; }
+  say(n?(bs?`보스 ${n}마리가 우리 편!`:`${n}가지를 만들었어요!`):sum*2>=G.L[0].full?'아깝다!':'좋은 시작이에요!',!n?(sum?`첫 ${bs?'보스':'작품'}까지 ${(G.L[0].full-sum).toLocaleString()}회 남았어요`:'다음엔 다 같이 뛰어 봐요'):all?(bs?'오늘 보스를 모두 깨웠어요':'오늘 만들 것을 모두 완성했어요'):n>old&&old?`우리 반 새 기록! (지난 최고 ${old}${un})`:`다음엔 ${n+1}번째 ${bs?'보스':'작품'}까지 가 봐요`); $('plCh').innerHTML=A.cheer(''); render(); return true; }
 // 줄다리기 결과 창: 모든 판을 더한 횟수
 export function result(){ if(kind!=='tug'||!U) return null; const rows=(A.S.rows||[]).filter(r=>U.tot[r.k]>0).map(r=>Object.assign({},r,{cnt:U.tot[r.k],best:U.best[r.k]})).sort((a,b)=>b.cnt-a.cnt); return {rows,ids:U.ids.slice(),title:'줄다리기 '+U.ids.length+'판 합계',kept:'판마다'}; }
 export const peek=()=>({kind,G,U,BOOK,parts:parts.length,force:v=>force=v,draw});   // 시험용
