@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>점프 라이브 v1.9.0</title>
+<title>점프 라이브 v1.10.0</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <style>
   :root{
@@ -376,7 +376,7 @@ h1,.bar .cls,.tile .who .nm{font-family:'Jua',sans-serif;font-weight:400;letter-
 <div class="wrap">
   <header>
     <div class="mark"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
-    <h1>점프 라이브<span class="ver">v1.9.0</span></h1>
+    <h1>점프 라이브<span class="ver">v1.10.0</span></h1>
     <div class="hdr-tools" id="hdrTools" hidden><button id="btnQr" title="들어오는 QR 띄우기">QR</button><button id="btnHub" title="전자 줄넘기 허브(USB) 열기·닫기">줄넘기 허브</button><button id="btnChk" title="수업 전·쉬는 시간에 줄넘기·카메라가 잘 세는지 세 번씩 뛰어 확인해요 (기록에 안 들어가요)">줄넘기 점검</button><button id="btnBig" title="교실 뒤에서도 보이게 이름·숫자를 크게">큰 글씨</button><button id="btnMusic" title="배경음악 (놀이 중에도 써요)">음악</button><button id="btnDev" title="돌려 쓰는 기기(노트북·태블릿) 찾기" hidden>기기</button><button id="btnLm" title="다른 학교와 같은 시각에 함께 뛰기 (실시간 대결 · 함께 박 깨기)" hidden>학교와 함께</button></div>
     <span class="demo" id="demoTag" hidden>시험 모드 — 가짜 학생으로 움직여요 (Firebase 안 씀)</span>
     <div class="spacer"></div>
@@ -590,10 +590,12 @@ h1,.bar .cls,.tile .who .nm{font-family:'Jua',sans-serif;font-weight:400;letter-
   <div id="lmPromised" class="lm-sec" hidden></div>
   <div class="lm-tabs"><button data-t="make" class="on">방 만들기</button><button data-t="join">코드로 들어가기</button></div>
   <div id="lmMake" class="lm-sec" style="gap:12px">
-    <div class="lm-sec"><b>무엇을 할까요</b><div class="lm-chips" id="lmKind"><button data-v="vs" class="on">실시간 대결 (1인당 평균)</button><button data-v="coop">두 학교 함께 박 깨기</button></div></div>
+    <div class="lm-sec"><b>무엇을 할까요</b><div class="lm-chips" id="lmKind"><button data-v="vs" class="on">실시간 대결 (1인당 평균)</button><button data-v="coop">두 학교 함께 박 깨기</button><button data-v="boss" hidden>두 학교 함께 보스 잡기</button><button data-v="tug" hidden>학교 대항 줄다리기 (3판 2승)</button></div></div>
     <div class="lm-sec" id="lmDurS"><b>시간</b><div class="lm-chips" id="lmDur"><button data-v="60" class="on">1분</button><button data-v="120">2분</button><button data-v="180">3분</button></div></div>
     <div class="lm-sec" id="lmRvS"><b>뛰는 동안 상대 학교 숫자</b><div class="lm-chips" id="lmRv"><button data-v="live" class="on">바로바로</button><button data-v="i10">10초마다 잠깐</button><button data-v="i20">20초마다 잠깐</button><button data-v="end">끝나고 공개</button></div></div>
     <div class="lm-sec" id="lmPerS" hidden><b>한 사람 몫 (박 = 두 학교 뛰는 인원 × 몫, 3분 안에)</b><div class="lm-chips" id="lmPer"><button data-v="30">30회</button><button data-v="50" class="on">50회</button><button data-v="100">100회</button></div></div>
+    <div class="lm-sec" id="lmBossS" hidden><b>시간</b><div class="lm-chips" id="lmBdur"><button data-v="120">2분</button><button data-v="180" class="on">3분</button><button data-v="300">5분</button></div><b>보스 체력 (두 학교 인원에 맞춰 저절로 정해져요)</b><div class="lm-chips" id="lmLv"><button data-v="70">쉬움</button><button data-v="100" class="on">보통</button><button data-v="140">어려움</button></div></div>
+    <div class="small" id="lmTugS" hidden>1인당 평균으로 겨뤄서 인원이 달라도 괜찮아요. 한 판이 끝나면 같이 시작을 다시 눌러 다음 판을 해요. 두 판을 먼저 이기면 우승이에요.</div>
     <button class="primary" id="lmMakeGo">방 만들기</button>
   </div>
   <div id="lmJoin" class="lm-sec" hidden><b>상대 선생님께 받은 코드 6자리</b><input id="lmCodeIn" maxlength="6" placeholder="예: K7P2QX" style="font-size:26px;letter-spacing:.2em;text-transform:uppercase;padding:10px 14px;border-radius:12px;border:1px solid var(--line)"><button class="primary" id="lmJoinGo">들어가기</button></div>
@@ -1797,10 +1799,12 @@ function raceFinish(){ RC.phase='done'; if(!RC.n) beep(392,.4,.2); raceRender();
 // 보스 잡기 · 함께 만들기 · 줄다리기 (1.9.0): 열 때만 play.js 를 불러옴
 const PLAY={ m:null, one:false };
 async function playOpen(k){ if(S.ctl.ph==='go') return alert('지금 뛰는 중이에요. 끝난 뒤에 열어 주세요.');
-  if(!PLAY.m) try{ PLAY.m=await import('./play.js?v=192'); }catch(e){ console.error(e); return alert('놀이를 불러오지 못했어요 — 인터넷을 확인하고 다시 눌러 주세요'); }
-  PLAY.m.open({S,$,esc,store,beep,end,modeGo,modeTime,cheer,here,petKind,rcImg,clsLabel,TM,tmLoad,tmSave,tmShuffle,tmTeams,TEAM_C,teamDlgOpen,modeCloseAll,render,B:()=>B,key:()=>DEMO?'demo':LITE?'lite':SHELL||'solo'},k); }
+  if(!await playLoad()) return alert('놀이를 불러오지 못했어요 — 인터넷을 확인하고 다시 눌러 주세요');
+  PLAY.m.open(playApi(),k); }
+async function playLoad(){ if(!PLAY.m) try{ PLAY.m=await import('./play.js?v=200'); }catch(e){ console.error(e); } return PLAY.m; }
+const playApi=()=>({S,$,esc,store,beep,end,modeGo,modeTime,cheer,here,petKind,rcImg,clsLabel,TM,tmLoad,tmSave,tmShuffle,tmTeams,TEAM_C,teamDlgOpen,modeCloseAll,render,B:()=>B,key:()=>DEMO?'demo':LITE?'lite':SHELL||'solo',lmBroke:()=>{ if(!LM.coopMs&&LM.st) LM.coopMs=Math.max(1,Math.round(lmNow()-LM.st.start)); }});
 $('btnBoss').onclick=()=>playOpen('boss'); $('btnBuild').onclick=()=>playOpen('build'); $('btnTug').onclick=()=>playOpen('tug');
-if(DEMO) window.PLAYT=PLAY;   // 시험용
+if(DEMO) window.PLAYT=PLAY; if(location.hostname==='localhost') window.PLAYX={get m(){ return PLAY.m; },S,B:()=>B};   // 시험용
 $('btnRace').onclick=raceOpen; $('rcBack').onclick=raceClose; $('rcGo').onclick=raceGo; $('rcEnd').onclick=()=>end();
 $('rcDur').onclick=e=>{ const b=e.target.closest('[data-d]'); if(!b) return; RC.dur=+b.dataset.d; Array.prototype.forEach.call($('rcDur').children,x=>x.classList.toggle('on',x===b)); };
 $('rcWay').onclick=e=>{ const b=e.target.closest('[data-w]'); if(!b||RC.phase==='run') return; RC.way=b.dataset.w; Array.prototype.forEach.call($('rcWay').children,x=>x.classList.toggle('on',x===b)); RC.phase='idle'; RC.fin={}; RC.n=0; raceRender(); };
@@ -2336,10 +2340,10 @@ $('btnPw').onclick=appPw; $('inPw').onkeydown=e=>{ if(e.key==='Enter') appPw(); 
    vs: 1인당 평균으로 겨룸 (상대 숫자는 연 학교가 고른 대로: 바로바로·N초마다 잠깐·끝나고 공개)
    coop: 두 학교 뛰는 인원 × 한 사람 몫짜리 박 하나를 함께 깸 (3분 안에, 깨지면 두 화면 모두 바로 끝)
    기록은 평소처럼 각 학교 시트에 저장되고, 결과는 두 학교 화면에만 (현황판에는 안 올라감) */
-const LM={ code:store.get('jrl_lm')||'', st:null, off:0, kind:'vs', dur:60, rv:'live', per:50, tab:'make', busy:false, sched:'', local:'', finSent:'', finAt:0, shown:'', err:'' };
+const LM={ code:store.get('jrl_lm')||'', st:null, off:0, kind:'vs', dur:60, rv:'live', per:50, bdur:180, lv:100, pl:0, plId:'', tab:'make', busy:false, sched:'', local:'', finSent:'', finAt:0, shown:'', err:'' };
 function lmChip(id,v){ Array.prototype.forEach.call($(id).children,b=>b.classList.toggle('on',b.dataset.v===String(v))); }
-function lmDlgSync(){ $('lmMake').hidden=LM.tab!=='make'; $('lmJoin').hidden=LM.tab!=='join'; lmChip('lmKind',LM.kind); lmChip('lmDur',LM.dur); lmChip('lmRv',LM.rv); lmChip('lmPer',LM.per);
-  $('lmDurS').hidden=$('lmRvS').hidden=LM.kind!=='vs'; $('lmPerS').hidden=LM.kind!=='coop'; Array.prototype.forEach.call(document.querySelectorAll('.lm-tabs button'),b=>b.classList.toggle('on',b.dataset.t===LM.tab)); }
+function lmDlgSync(){ $('lmMake').hidden=LM.tab!=='make'; $('lmJoin').hidden=LM.tab!=='join'; lmChip('lmKind',LM.kind); lmChip('lmDur',LM.dur); lmChip('lmRv',LM.rv); lmChip('lmPer',LM.per); lmChip('lmBdur',LM.bdur); lmChip('lmLv',LM.lv); $('lmBossS').hidden=LM.kind!=='boss'; $('lmTugS').hidden=LM.kind!=='tug'; $('lmDurS').querySelector('b').textContent=LM.kind==='tug'?'한 판 시간':'시간';
+  $('lmDurS').hidden=!['vs','tug'].includes(LM.kind); $('lmRvS').hidden=LM.kind!=='vs'; $('lmPerS').hidden=LM.kind!=='coop'; Array.prototype.forEach.call(document.querySelectorAll('.lm-tabs button'),b=>b.classList.toggle('on',b.dataset.t===LM.tab)); }
 function lmNow(){ return Date.now()+LM.off; }   // 수집기 시각
 /* 함께 뛰기 파이어베이스 (jumpers-together, 수집기 20판~): 방이 열리면 두 화면이 lm/{방}을 듣고, 뛰는 동안 자기 칸(a·b)에 합계를 바로 씀
    학생 이름은 오가지 않음. 파이어베이스를 못 쓰면 예전처럼 수집기에 2초마다 묻기 */
@@ -2388,24 +2392,31 @@ function lmGone(){ if(LM.unsub){ LM.unsub(); LM.unsub=null; } LM.fbKey=''; LM.fb
 function lmMine(st){ st=st||LM.st; return st?(st.side==='host'?st.host:st.guest):null; }
 function lmOther(st){ st=st||LM.st; return st?(st.side==='host'?st.guest:st.host):null; }
 function lmRunning(){ return S.ctl.ph==='go'&&S.lastRun&&S.lastRun.lm&&S.lastRun.lm===(LM.st&&LM.st.id); }
-function lmOurs(){ const rows=S.lastRun&&S.lastRun.lm?resultRows():[]; const sum=rows.reduce((a,r)=>a+(r.cnt||0),0); const players=rows.filter(r=>r.cnt>0).length||rows.length; return {sum,players}; }
-function lmShowOther(){ const st=LM.st; if(!st) return false; if(st.kind==='coop'||st.rv==='live') return true;
+function lmOurs(){ const rows=S.lastRun&&S.lastRun.lm?resultRows():[]; const sum=rows.reduce((a,r)=>a+(r.cnt||0),0); let players=rows.filter(r=>r.cnt>0).length||rows.length;
+  if(lmPlay()){ const id=S.lastRun&&S.lastRun.id, on=(S.rows||[]).filter(r=>here(r)||(r.pick&&r.pick.ctl===id&&r.cnt>0)).length; if(LM.plId!==id){ LM.plId=id; LM.pl=0; } players=LM.pl=Math.min(60,Math.max(LM.pl,on)); }   // 보스·줄다리기: 들어온 인원으로 (뛰는 중에 줄지 않게)
+  return {sum,players}; }
+const lmPlay=()=>!!LM.st&&(LM.st.kind==='boss'||LM.st.kind==='tug');   // 놀이 화면(play.js)을 함께 쓰는 종목 (1.10.0 · 수집기 25판)
+const lmAllFin=()=>{ const st=LM.st; return lmPlay()&&!!(st.start&&st.host&&st.host.fin&&st.guest&&st.guest.fin); };   // 일찍 끝난 판: 두 학교가 모두 끝났으면 바로 다음 판
+const lmKindNm=k=>({coop:'함께 박 깨기',boss:'함께 보스 잡기',tug:'학교 대항 줄다리기'})[k]||'실시간 대결';
+function lmShowOther(){ const st=LM.st; if(!st) return false; if(st.kind!=='vs'||st.rv==='live') return true;
   const mine=lmMine(), oth=lmOther(); if(mine&&mine.fin&&oth&&oth.fin) return true;
   if(st.rv==='end') return false; const k=+st.rv.slice(1)*1000, el=lmNow()-st.start; return el>=k&&(el%k)<3000&&el<st.dur*1000-1500; }
 function lmRender(){
-  const st=LM.st, bar=$('lmBar'); bar.hidden=!LM.code||!st; document.body.style.paddingBottom=bar.hidden?'':(bar.offsetHeight+24)+'px'; if(bar.hidden) return;
+  const st=LM.st, bar=$('lmBar'); bar.hidden=!LM.code||!st; document.body.style.paddingBottom=bar.hidden?'':(bar.offsetHeight+24)+'px'; document.documentElement.style.setProperty('--lmh',bar.hidden?'0px':(bar.offsetHeight+22)+'px'); if(bar.hidden) return;
   const mine=lmMine(), oth=lmOther(), host=st.side==='host', el=st.start?lmNow()-st.start:-1, live=st.start&&el>-20000&&el<st.dur*1000+20000;
-  const kindTxt=st.kind==='coop'?`두 학교 함께 박 깨기 · 한 사람 ${st.per}회 · 3분`:`실시간 대결 · ${durTxt(st.dur)} 한 판 · 상대 숫자 ${({live:'바로바로',i10:'10초마다 잠깐',i20:'20초마다 잠깐',end:'끝나고 공개'})[st.rv]}`;
+  const kindTxt=st.kind==='boss'?`두 학교 함께 보스 잡기 · ${durTxt(st.dur)}`:st.kind==='tug'?'학교 대항 줄다리기 · 1인당 평균 · 3판 2승':st.kind==='coop'?`두 학교 함께 박 깨기 · 한 사람 ${st.per}회 · 3분`:`실시간 대결 · ${durTxt(st.dur)} 한 판 · 상대 숫자 ${({live:'바로바로',i10:'10초마다 잠깐',i20:'20초마다 잠깐',end:'끝나고 공개'})[st.rv]}`;
   const names=`<b>${esc(mine?mine.label:'')}</b> × ${oth?'<b>'+esc(oth.label)+'</b>':'<span style="color:var(--muted)">상대 학교 기다리는 중</span>'}`;
   let btn='';
-  if(host) btn=`<button class="go" id="lmStart" ${(!oth||lmRunning()||(live&&el<st.dur*1000)||!S.room||LM.busy)?'disabled':''}>같이 시작</button>`;
-  $('lmTop').innerHTML=`<span class="k">${st.kind==='coop'?'함께 박 깨기':'실시간 대결'} · ${esc(st.code)}</span><span>${names}</span><span class="sp"></span>`+
+  if(host) btn=`<button class="go" id="lmStart" ${(!oth||lmRunning()||(live&&el<st.dur*1000&&!lmAllFin())||!S.room||LM.busy)?'disabled':''}>같이 시작</button>`;
+  $('lmTop').innerHTML=`<span class="k">${lmKindNm(st.kind)} · ${esc(st.code)}</span><span>${names}</span><span class="sp"></span>`+
     (el<0&&st.start&&el>-20000?`<span>${Math.ceil(-el/1000)}초 뒤 같이 시작</span>`:'')+btn+`<button id="lmLeave">${host?'방 닫기':'나가기'}</button>`;
   $('lmTop').title=kindTxt;
   let body='';
   if(!S.room) body=`<div class="lm-msg">${host?'반 방을 먼저 열어 주세요 — 방이 열리면 같이 시작할 수 있어요':'반 방을 먼저 열어 두세요 — 상대 선생님이 시작하면 같이 시작해요'}</div>`;
   else if(!st.start&&!oth) body=`<div style="display:flex;align-items:center;gap:16px;justify-content:center;flex-wrap:wrap"><div class="lm-code">${esc(st.code)}</div><div class="small">상대 학교 선생님께 이 코드를 알려 주세요<br>${esc(kindTxt)}</div></div>`;
   else if(!st.start) body=`<div class="small" style="text-align:center">${host?'준비되면 같이 시작을 눌러요 (20초 뒤 두 학교가 함께 시작)':'상대 선생님이 시작하면 같이 시작해요'} · ${esc(kindTxt)}</div>`;
+  else if(lmPlay()){ const a=mine||{sum:0,players:0}, b=oth||{sum:0,players:0}, f=x=>x.players?(x.sum/x.players).toFixed(1):'0.0', bs=st.kind==='boss', t=x=>bs?x.sum.toLocaleString()+'회':'평균 '+f(x)+'회';
+    body=`<div class="lm-coop"><div class="row2"><span style="color:var(--accent-ink)">${esc(a.label||'우리 학교')} ${a.players}명 · ${t(a)}</span>${bs?`<span>두 학교 합쳐서 ${(a.sum+b.sum).toLocaleString()}회</span>`:''}<span style="color:#14857A">${esc(b.label||'상대 학교')} ${b.players}명 · ${t(b)}</span></div>${LM.msg?`<div class="lm-msg">${LM.msg}</div>`:''}</div>`; }
   else if(st.kind==='coop'){
     const a=mine||{sum:0,players:0}, b=oth||{sum:0,players:0}, goal=Math.max(10,(a.players+b.players)*st.per), tot=a.sum+b.sum, pa=Math.min(100,a.sum/goal*100), pb=Math.min(100-pa,b.sum/goal*100);
     const done=tot>=goal&&(a.players+b.players)>0;
@@ -2424,7 +2435,7 @@ function lmRender(){
 async function lmStartClick(){
   if(!S.room) return alert('반 방을 먼저 열어 주세요');
   LM.busy=true; lmRender();
-  try{ LM.st=await lmCall('lmStart',{code:LM.code}); LM.msg=''; lmListen(); }catch(e){ alert('시작하지 못했어요: '+e.message); }
+  try{ LM.st=await lmCall('lmStart',{code:LM.code,done:lmAllFin()?1:0}); LM.msg=''; lmListen(); }catch(e){ alert('시작하지 못했어요: '+e.message); }
   LM.busy=false; lmRender(); lmPlan();
 }
 // 시작 시각이 정해지면 우리 반 방에도 같은 시각에 시작 신호
@@ -2442,8 +2453,10 @@ async function lmGo(st){
   audioWarm();
   const dur=st.kind==='coop'?180:st.dur, id='r'+Date.now().toString(36)+'lm';
   const at=B.now()+Math.max(0,st.start-lmNow());
-  const c={ph:'go',id,at,dur}; if(LITE){ c.rv=st.kind==='coop'?'live':$('selRv').value; }
-  try{ await B.setControl(S.room,c); S.ctl=c; S.lastRun={id,dur,goal:0,at,rv:c.rv,lm:st.id}; S.done={}; S.autoEnd=''; S.endShown=''; S.prevCnt={}; $('qr').hidden=true; $('btnResult').disabled=true; musicCountdown(); hubOnGo(id); LM.local=id; pbStart(S.lastRun); }
+  const c={ph:'go',id,at,dur}; if(LITE){ c.rv=st.kind!=='vs'?'live':$('selRv').value; }
+  const pm=st.kind==='boss'||st.kind==='tug'?await playLoad():null;
+  try{ await B.setControl(S.room,c); S.ctl=c; S.lastRun=Object.assign({id,dur,goal:0,at,rv:c.rv,lm:st.id},pm?{mode:'play',play:{k:st.kind,lm:1}}:{}); S.done={}; S.autoEnd=''; S.endShown=''; S.prevCnt={}; $('qr').hidden=true; $('btnResult').disabled=true; musicCountdown(); hubOnGo(id); LM.local=id; pbStart(S.lastRun); LM.coopMs=0;
+    if(pm) pm.openLm(playApi(),st.kind,()=>({mine:lmMine(),oth:lmOther(),id:st.id,room:LM.code,dur:st.dur,per:st.per||100})); }
   catch(e){ LM.msg='시작 신호를 보내지 못했어요: '+e.message; }
   lmRender();
 }
@@ -2477,12 +2490,17 @@ async function lmTick(){
   lmPlan(); lmCoopCheck(); lmResult(); lmRender();
 }
 // 함께 박 깨기: 두 학교 합계가 목표에 닿으면 두 화면 모두 바로 끝
-function lmCoopCheck(){ const st=LM.st; if(!st||st.kind!=='coop'||!lmRunning()) return;
+function lmCoopCheck(){ const st=LM.st; if(!st||st.kind==='vs'||!lmRunning()) return;
+  if(lmPlay()){ if(st.broke&&lmNow()-st.start>st.broke+(st.kind==='boss'?4000:1500)) end(true); return; }   // 상대 화면이 먼저 다 깨웠거나 줄을 끝까지 당김 → 우리도 끝
   const a=lmMine()||{sum:0,players:0}, b=lmOther()||{sum:0,players:0}, goal=Math.max(10,(a.players+b.players)*st.per), o=lmOurs();
   if(st.broke||(a.players+b.players>0&&o.sum+b.sum>=goal&&lmNow()-st.start>3000)){ LM.coopMs=st.broke||(lmNow()-st.start); end(true); } }
 function lmResult(){ const st=LM.st; if(!st||!st.id||LM.shown===st.id) return; const a=lmMine(), b=lmOther(); if(!a||!b||!a.fin) return;
   const wait=!b.fin&&Date.now()-(a.t||Date.now())<20000; if(wait){ LM.msg='상대 학교 마지막 숫자를 기다리는 중…'; return; }
   LM.shown=st.id;
+  if(lmPlay()){ LM.coopMs=0; const rid=S.lastRun&&S.lastRun.id, f=x=>x.players?x.sum/x.players:0, A=f(a), B2=f(b);
+    LM.msg=st.kind==='boss'?`두 학교가 함께 ${(a.sum+b.sum).toLocaleString()}회 뛰었어요. 모두에게 박수!`:(A>B2?'우리 학교 승리!':A<B2?`${esc(b.label)} 승리!`:'비겼어요!')+' 서로 응원하며 뛴 모두에게 박수!';
+    if(PLAY.m&&PLAY.m.lmDone(a,b)) setTimeout(()=>{ if(S.lastRun&&S.lastRun.id===rid&&S.ctl.ph!=='go') showResult(PLAY.m.result()||undefined); },5000);
+    return; }
   if(st.kind==='coop'){ const goal=Math.max(10,(a.players+b.players)*st.per), tot=a.sum+b.sum;
     const ms=st.broke||LM.coopMs; LM.msg=(tot>=goal||st.broke)?`두 학교가 함께 박을 깼어요!${ms?' '+Math.round(ms/100)/10+'초':''} — 한 명 한 명이 모여 두 학교 기록이 됐어요`:`3분 동안 ${Math.min(100,Math.round(tot/goal*1000)/10)}% 채웠어요 — 다음엔 꼭 함께 깨 봐요!`;
     LM.coopMs=0; big((tot>=goal||st.broke)?'함께 성공!':'수고했어요!'); }
@@ -2494,7 +2512,7 @@ async function lmLeave(){ const host=LM.st&&LM.st.side==='host'; if(!confirm(hos
   try{ await lmCall('lmLeave',{code:LM.code}); }catch(e){} lmGone(); }
 async function lmEnter(fn,extra){
   $('lmErr').textContent=''; LM.busy=true;
-  try{ const st=await lmCall(fn,extra); LM.st=st; LM.code=st.code; store.set('jrl_lm',st.code); LM.msg=''; LM.shown=''; $('lmDlg').hidden=true; if(LM.fbKey==='-') LM.fbKey=''; lmListen(); lmRender(); }
+  try{ const st=await lmCall(fn,extra); LM.st=st; LM.code=st.code; store.set('jrl_lm',st.code); LM.msg=''; LM.shown=''; if(lmPlay()) playLoad(); $('lmDlg').hidden=true; if(LM.fbKey==='-') LM.fbKey=''; lmListen(); lmRender(); }
   catch(e){ $('lmErr').textContent=e.message; }
   LM.busy=false;
 }
@@ -2503,15 +2521,15 @@ if(APPM){
   $('btnLm').onclick=()=>{ if(LM.code&&LM.st){ return alert('이미 방 '+LM.code+'에 들어와 있어요. 아래 막대에서 나간 뒤 새로 만들어요.'); } $('lmErr').textContent=''; lmDlgSync(); $('lmDlg').hidden=false; lmPromised(); };
   // 도전장 게시판(수집기 19판)에서 약속한 실시간 대결: 눌러서 바로 그 두 학교 방으로
   async function lmPromised(){ const box=$('lmPromised'); box.hidden=true;
-    try{ await duelCtx(); const r=await duelPost('postList',{key:DUEL.key}); const L=(r.mine||[]).filter(p=>(p.kind==='lvs'||p.kind==='lcoop')&&p.status==='taken'&&p.promise&&p.promise.slice(0,10)>=r.today);
+    try{ await duelCtx(); const r=await duelPost('postList',{key:DUEL.key}); document.querySelectorAll('#lmKind [data-v=boss],#lmKind [data-v=tug]').forEach(b=>b.hidden=!(r.v>=25)); const L=(r.mine||[]).filter(p=>['lvs','lcoop','lboss','ltug'].includes(p.kind)&&p.status==='taken'&&p.promise&&p.promise.slice(0,10)>=r.today);
       if(!L.length) return; const nm=p=>p.side==='host'?p.guest:p.host, wt=s=>{ const m=/^(\d{4})-(\d{2})-(\d{2})\|(\d+)$/.exec(s)||[]; const h=+m[4]; return +m[2]+'/'+(+m[3])+' '+(h>12?h-12:h)+'시'; };
-      box.innerHTML='<b>도전장 게시판에서 약속한 대결</b>'+L.map(p=>`<button class="primary" data-lmpost="${esc(p.id)}" style="text-align:left">${esc(nm(p)?nm(p).label:'')} · ${p.kind==='lcoop'?'함께 박 깨기 · 1인당 '+p.per+'회':'실시간 대결 · '+durTxt(p.dur)+' 한 판'} · ${esc(wt(p.promise))} — 이 대결로 들어가기</button>`).join('');
+      box.innerHTML='<b>도전장 게시판에서 약속한 대결</b>'+L.map(p=>`<button class="primary" data-lmpost="${esc(p.id)}" style="text-align:left">${esc(nm(p)?nm(p).label:'')} · ${p.kind==='lcoop'?'함께 박 깨기 · 1인당 '+p.per+'회':p.kind==='lboss'?'함께 보스 잡기 · '+durTxt(p.dur):p.kind==='ltug'?'학교 대항 줄다리기':'실시간 대결 · '+durTxt(p.dur)+' 한 판'} · ${esc(wt(p.promise))} — 이 대결로 들어가기</button>`).join('');
       box.hidden=false; box.onclick=e=>{ const b=e.target.closest('[data-lmpost]'); if(b) lmEnter('lmForPost',{id:b.dataset.lmpost}); }; }catch(e){} }
   { const lp=Q.get('lmpost'); if(lp&&!(LM.code&&LM.st&&LM.st.post===lp)) setTimeout(()=>lmEnter('lmForPost',{id:lp}).then(()=>{ if($('lmErr').textContent){ $('lmDlg').hidden=false; } }),1500); }
   $('lmDlgX').onclick=()=>{ $('lmDlg').hidden=true; };
   document.querySelector('.lm-tabs').onclick=e=>{ const b=e.target.closest('[data-t]'); if(b){ LM.tab=b.dataset.t; lmDlgSync(); } };
-  [['lmKind','kind'],['lmDur','dur'],['lmRv','rv'],['lmPer','per']].forEach(([id,k])=>{ $(id).onclick=e=>{ const b=e.target.closest('[data-v]'); if(!b) return; LM[k]=k==='dur'||k==='per'?+b.dataset.v:b.dataset.v; lmDlgSync(); }; });
-  $('lmMakeGo').onclick=()=>lmEnter('lmOpen',{kind:LM.kind,dur:LM.dur,rv:LM.rv,per:LM.per});
+  [['lmKind','kind'],['lmDur','dur'],['lmRv','rv'],['lmPer','per'],['lmBdur','bdur'],['lmLv','lv']].forEach(([id,k])=>{ $(id).onclick=e=>{ const b=e.target.closest('[data-v]'); if(!b) return; LM[k]=k!=='kind'&&k!=='rv'?+b.dataset.v:b.dataset.v; lmDlgSync(); }; });
+  $('lmMakeGo').onclick=()=>lmEnter('lmOpen',{kind:LM.kind,dur:LM.kind==='boss'?LM.bdur:LM.dur,rv:LM.rv,per:LM.kind==='boss'?LM.lv:LM.per});
   $('lmJoinGo').onclick=()=>lmEnter('lmJoin',{code:$('lmCodeIn').value});
   $('lmCodeIn').onkeydown=e=>{ if(e.key==='Enter') $('lmJoinGo').click(); };
   setInterval(lmTick,1000); setInterval(()=>{ if(LM.code&&LM.st) lmRender(); },500);
